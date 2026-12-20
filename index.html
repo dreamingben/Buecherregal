@@ -108,7 +108,7 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
 </style>
 <section class="wrap sec">
   <div class="sechead"><h2>Im Regal</h2>
-    <div class="ctl"><div class="seg vseg" id="view" role="group" aria-label="Ansicht"><button type="button" data-v="cover">Cover</button><button type="button" data-v="spine">Buchrücken</button></div><label class="sortl">Sortieren <select id="sort" class="sel"><option value="date">nach Datum</option><option value="color">nach Farbe</option><option value="title">nach Titel</option><option value="author">nach Autor:in</option></select></label></div>
+    <div class="ctl"><label class="sortl">Sortieren <select id="sort" class="sel"><option value="date">nach Datum</option><option value="color">nach Farbe</option><option value="title">nach Titel</option><option value="author">nach Autor:in</option></select></label></div>
   </div>
   <div id="sampleBar" class="note" hidden><span>Das sind Beispielbücher, damit du siehst, wie es aussieht.</span><button class="btn sm" id="rmS2" type="button">Beispiele entfernen</button></div>
   <div id="nudge" class="note" hidden><span>Tipp: Mach ab und zu ein Backup, damit deine Bücher sicher sind.</span><button class="btn sm" id="nBk" type="button">Backup kopieren</button></div>
@@ -120,7 +120,7 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
     </div>
     <div class="base"></div>
   </div>
-  <p class="tip">Tippe auf ein Buch, um ein echtes Cover-Foto hinzuzufügen, es umzustellen oder zu bewerten.</p>
+  <p class="tip">Tippe auf ein Buch, um es herauszuziehen und das Cover zu sehen.</p>
 </section>
 
 <style>
@@ -215,6 +215,12 @@ dialog::backdrop{background:rgba(8,18,18,.62)}
 .qr b{display:block;font-size:15px;line-height:1.2}.qr small{font-size:13px;color:var(--mute)}
 .cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}.cg:empty{display:none}.cg p{grid-column:1/-1}
 .cg button{position:relative;border:0;padding:0;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:var(--line);cursor:pointer}
+.det{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.det .cover{width:min(58vw,230px);height:auto;aspect-ratio:2/3;border-radius:4px 10px 10px 4px;padding:16px 14px 14px 22px;box-shadow:6px 10px 26px rgba(0,0,0,.42)}
+.det .cover b{font-size:20px;-webkit-line-clamp:8}.det .cover small{font-size:15px}.det h3{font-size:24px;margin-top:8px}.det .stars{justify-content:center}
+.pull{perspective:900px}.pull .cover{animation:pull .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes pull{from{transform:rotateY(-78deg) translateX(-40px) scale(.72);opacity:.3}to{transform:none;opacity:1}}
+.dn{font-style:italic;color:var(--mute);max-width:420px}
 .soft{background:var(--line)!important}.sh label.btn{flex-direction:row;font-size:15px;font-weight:800}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1a1410;color:#fff;padding:6px 8px 6px 16px;border-radius:16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:9;width:max-content;max-width:calc(100% - 24px);font-weight:700}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:44px;padding:0 8px;cursor:pointer}
@@ -270,7 +276,7 @@ async function loadCovers(){
 /* Buchsuche: Google Books, sonst Open Library */
 const URLRE=/^https:\/\/[^\s"'<>`]+$/;
 const big=u=>/books\.google/.test(u)?u.replace(/&zoom=\d/,'&zoom=1')+'&fife=w400-h600':u;
-const imgTag=u=>`<img src="${esc(big(u))}" data-fb="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgErr(this)">`;
+const imgTag=u=>u.startsWith('data:')?`<img src="${esc(u)}" alt="" decoding="sync">`:`<img src="${esc(big(u))}" data-fb="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imgErr(this)">`;
 window.imgErr=el=>{if(el.dataset.fb&&el.getAttribute('src')!==el.dataset.fb)el.src=el.dataset.fb;else el.remove()};
 async function gb(q){
  const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=10&printType=books&q='+encodeURIComponent(q));if(!r.ok)throw new Error('gb');
@@ -327,15 +333,21 @@ async function coverChoices(t,a){
  if(out.length<4){try{(await gb((t+' '+(a||'')).trim())).forEach(x=>add(x.img))}catch(e){}}
  return out.slice(0,18);
 }
-function colorFromUrl(u){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);res(domColor(x.getImageData(0,0,16,16).data))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=big(u)})}
+function grab(u){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';im.onload=()=>{try{
+ if(im.naturalWidth<20){res(null);return}
+ const sc=Math.min(1,480/im.naturalHeight,320/im.naturalWidth),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc));
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+ const sm=document.createElement('canvas');sm.width=sm.height=16;const sx=sm.getContext('2d');sx.drawImage(im,0,0,16,16);
+ res({url:cv.toDataURL('image/jpeg',.85),color:domColor(sx.getImageData(0,0,16,16).data)});
+}catch(e){res(null)}};im.onerror=()=>res(null);im.src=big(u)})}
 const Q=[];let filling=false,fillN=0,fillTell=false;
 function queueCovers(list,tell){for(const b of list)if(!Q.includes(b))Q.push(b);if(tell)fillTell=true;if(!filling)runQ()}
 async function runQ(){
  filling=true;
  while(Q.length){
-  const b=Q.shift();if(!S.books.includes(b)||b.img||COV[b.id])continue;
-  b.ck=1;let u='';try{u=await findCover(b.title,b.author)}catch(e){}
-  if(u&&S.books.includes(b)&&!b.img&&!COV[b.id]){b.img=u;fillN++;const c=await colorFromUrl(u);if(c)b.color=c;renderNow();renderCase()}
+  const b=Q.shift();if(!S.books.includes(b)||COV[b.id])continue;
+  if(!b.img){b.ck=1;let u='';try{u=await findCover(b.title,b.author)}catch(e){}if(u&&S.books.includes(b)&&!b.img&&!COV[b.id]){b.img=u;fillN++}}
+  if(b.img&&!COV[b.id]){const r=await grab(b.img);if(r&&S.books.includes(b)&&!COV[b.id]){b.color=r.color;putCover(b.id,r.url)}renderNow();renderCase()}
   persist();await new Promise(r=>setTimeout(r,150));
  }
  filling=false;if(fillTell){toast(fillN?`${fillN} Cover gefunden`:'Keine neuen Cover gefunden');fillTell=false}fillN=0;
@@ -415,11 +427,10 @@ function renderTop(){
 }
 
 function cover(b,u=COV[b.id]||b.img){return `<div class="cover" style="--c:${b.color};--t:${tc(b.color)};--f:${font(b)}" aria-hidden="true"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${u?imgTag(u):''}</div>`}
-function face(b,w,h){const u=COV[b.id]||b.img;return `<button class="cv" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--t:${tc(b.color)};--f:${font(b)};width:${w}px;height:${h}px" aria-label="${esc(b.title)}${b.author?' von '+esc(b.author):''}"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${u?imgTag(u):''}</button>`}
 
 function renderNow(){
  const rs=R('reading');
- $('now').innerHTML=rs.length?rs.map(b=>{const p=pct(b);return `<div class="nc">${cover(b)}<div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div><div><b>${p} %</b> <span class="mute">· Seite ${b.page} von ${b.pages} · noch ${b.pages-b.page}</span></div><div class="row"><button class="btn acc sm" type="button" data-prog="${esc(b.id)}">Fortschritt eintragen</button><button class="btn sm" type="button" data-plus="${esc(b.id)}">+10 Seiten</button></div></div></div>`}).join('')
+ $('now').innerHTML=rs.length?rs.map(b=>{const p=pct(b);return `<div class="nc"><div data-book="${esc(b.id)}" style="cursor:pointer">${cover(b)}</div><div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div><div><b>${p} %</b> <span class="mute">· Seite ${b.page} von ${b.pages} · noch ${b.pages-b.page}</span></div><div class="row"><button class="btn acc sm" type="button" data-prog="${esc(b.id)}">Fortschritt eintragen</button><button class="btn sm" type="button" data-plus="${esc(b.id)}">+10 Seiten</button></div></div></div>`}).join('')
   :'<div class="empty">Gerade liest du nichts. Tippe unten auf ein Buch vom Stapel „Will ich lesen“ oder füge mit „+ Buch“ ein neues hinzu.</div>';
  const act=S.ch.filter(c=>c.kind==='pages').map(c=>({c,s:cs(c)})).filter(x=>['ok','warn','bad'].includes(x.s.st)).sort((a,b)=>b.s.perDay-a.s.perDay)[0];
  if(act){
@@ -443,19 +454,10 @@ function flat(b,w){
 function renderCase(){
  if(!S)return;
  $('sort').value=S.sort;
- $('view').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y.dataset.v===S.view));
  const sb=$('shelves');lastW=sb.clientWidth;
  const W=sb.clientWidth-12,k=W<440?.84:1;
  const read=R('read').sort(SORT[S.sort]||SORT.date);
  $('readPlate').textContent='Gelesen · '+read.length+(read.length===1?' Buch':' Bücher');
- if(S.view==='cover'){
-  const Wc=sb.clientWidth-18,sh=parseFloat(getComputedStyle(sb).getPropertyValue('--sh'))||196,n=Math.max(3,Math.round(Wc/115));
-  const w=Math.min(Math.round(sh*.86*.66),Math.floor((Wc-(n-1)*10)/n)),h=Math.round(w/.66);
-  const rowsOf=(list,dec,hint)=>pack([...list.map(b=>({w,b})),{w:dec==='plant'?54:44,d:dec}],Wc,10).map((r,i)=>`<div class="shelf fo">${!list.length&&!i?`<p class="hint">${hint}</p>`:''}${r.map(it=>it.d?DECOR[it.d]:face(it.b,w,h)).join('')}</div>`).join('');
-  sb.innerHTML=rowsOf(read,'plant','Hier stehen bald deine gelesenen Bücher.');
-  $('wish').innerHTML=rowsOf(R('want'),'mug','Bücher, die du lesen willst, kommen hierhin.');
-  return;
- }
  const rows=pack([...read.map(b=>({w:Math.round(clamp(16+b.pages/13,24,60)*k),b})),{w:54,d:'plant'}],W,2);
  if(rows.length<2)rows.push([{w:50,d:'frame'}]);
  sb.innerHTML=rows.map((r,i)=>`<div class="shelf">${!read.length&&!i?'<p class="hint">Hier stehen bald deine gelesenen Bücher.</p>':''}${r.map(it=>it.d?DECOR[it.d]:spine(it.b,it.w)).join('')}</div>`).join('');
@@ -531,11 +533,8 @@ function bookSheet(id){
  const f=b||{title:'',author:'',pages:'',status:'want',color:PAL[Math.floor(Math.random()*PAL.length)],page:0,rating:0,finished:'',note:''};
  let st=f.status,col=f.color,rat=f.rating,cov=b?COV[b.id]||null:null,covCh=false,img=b?b.img||'':'';
  const swHtml=()=>(PAL.includes(col)?PAL:[col,...PAL]).map(c=>`<button type="button" data-c="${c}" style="--c:${c}" aria-pressed="${c===col}" aria-label="Farbe ${c}"></button>`).join('');
- const top=!b?'':`<div class="bhead">${cover(b)}<div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}${b.author?' · ':''}${b.pages} Seiten</div>${
-  b.status==='want'?'<div class="row"><button class="btn acc sm" id="aStart" type="button">Jetzt anfangen</button></div>'
-  :b.status==='reading'?`<div class="mute">${pct(b)} % gelesen</div><div class="row"><button class="btn acc sm" id="aProg" type="button">Fortschritt eintragen</button></div>`
-  :`<div class="mute">Gelesen${b.finished?' am '+fmtD(b.finished):''}</div><div class="st" aria-label="${b.rating} von 5 Sternen">${'★'.repeat(b.rating)}${'☆'.repeat(5-b.rating)}</div>`}</div></div>`;
- sheet(b?'Buch':'Neues Buch',top+`<form id="bf" class="sh2" novalidate>
+ const top='';
+ sheet(b?'Bearbeiten':'Neues Buch',top+`<form id="bf" class="sh2" novalidate>
   ${b?'':'<label>Buch suchen<input id="fQ" type="search" placeholder="Titel eintippen, z. B. Der Hobbit" autocomplete="off" enterkeyhint="search"></label><div class="qr" id="fQr"></div>'}
   <label>Titel<input id="fT" value="${esc(f.title)}" autocomplete="off"></label>
   <label>Autor:in<input id="fA" value="${esc(f.author)}" autocomplete="off"></label>
@@ -551,7 +550,7 @@ function bookSheet(id){
  </form>`,()=>{
   const vis=()=>{$('fRead').hidden=st!=='read';$('fCurL').hidden=st!=='reading'};vis();
   const prevCv=()=>{$('fCv').innerHTML=cover({title:$('fT').value||'Titel',author:$('fA').value,color:col},cov||img);$('fX').hidden=!(cov||img)};prevCv();
-  const tint=u=>colorFromUrl(u).then(c=>{if(c){col=c;$('fK').innerHTML=swHtml();prevCv()}});
+  let grabbed=null;const tint=u=>grab(u).then(r=>{if(r&&u===img){grabbed={u,url:r.url};col=r.color;$('fK').innerHTML=swHtml();prevCv()}});
   $('fG').onclick=()=>{
    const q=($('fT').value+' '+$('fA').value).trim();if(!q){$('fE').textContent='Gib zuerst einen Titel ein.';return}
    $('fCg').innerHTML='<p class="mute">Suche Cover …</p>';
@@ -590,7 +589,8 @@ function bookSheet(id){
    if(st==='reading'){const np=clamp(Math.round(+$('fC').value)||0,0,pages);if(old&&old.status==='reading')logP(nb.id,np-old.page);nb.page=np}
    if(st==='want')nb.page=0;
    if(!b)S.books.push(nb);
-   if(covCh){if(cov)putCover(nb.id,cov);else delCover(nb.id)}
+   if(covCh){if(cov)putCover(nb.id,cov);else{delCover(nb.id);if(img){if(grabbed&&grabbed.u===img)putCover(nb.id,grabbed.url);else queueCovers([nb])}}}
+   else if(img&&!COV[nb.id])queueCovers([nb]);
    shut();save();if(!cov&&!img)queueCovers([nb]);toast(b?'Gespeichert':`„${title}“ ist jetzt im Regal`,before);
   };
   if(b){
@@ -602,6 +602,19 @@ function bookSheet(id){
 }
 
 function finish(b,before){logP(b.id,b.pages-b.page);Object.assign(b,{page:b.pages,status:'read',finished:today(),sample:0});save();toast('Geschafft! Das Buch steht jetzt im Regal.',before);rateSheet(b)}
+function detailSheet(id){
+ const b=S.books.find(x=>x.id===id);if(!b)return;
+ sheet(b.status==='read'?'Gelesen':b.status==='reading'?'Lese ich gerade':'Will ich lesen',`<div class="det"><div class="pull">${cover(b)}</div>
+  <h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}${b.author?' · ':''}${b.pages} Seiten</div>
+  ${b.status==='reading'?`<div class="bar" style="width:min(320px,100%)"><i style="width:${pct(b)}%"></i></div><div class="mute">${pct(b)} % · Seite ${b.page} von ${b.pages}</div>`:''}
+  ${b.status==='read'?`<div class="mute">${b.finished?'Gelesen am '+fmtD(b.finished):'Gelesen'}</div><div class="stars" id="dR">${stars(b.rating)}</div>`:''}
+  ${b.note?`<p class="dn">${esc(b.note)}</p>`:''}
+  <div class="row" style="justify-content:center">${b.status==='want'?'<button class="btn acc" id="dA" type="button">Jetzt anfangen</button>':b.status==='reading'?'<button class="btn acc" id="dA" type="button">Fortschritt eintragen</button>':''}<button class="btn soft" id="dE" type="button">Bearbeiten</button></div></div>`,()=>{
+  if($('dR'))$('dR').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;b.rating=+x.dataset.n;$('dR').innerHTML=stars(b.rating);save()};
+  if($('dA'))$('dA').onclick=()=>{if(b.status==='want'){b.status='reading';b.page=0;b.sample=0;save()}progSheet(b.id)};
+  $('dE').onclick=()=>bookSheet(b.id);
+ });
+}
 function rateSheet(b){
  sheet('Geschafft!',`<div class="bhead">${cover(b)}<div class="ni"><h3>${esc(b.title)}</h3><p class="mute">steht jetzt in deinem Regal. Wie fandest du es?</p></div></div><div class="stars" id="rR">${stars(b.rating)}</div><div class="row"><button class="btn acc" type="button" id="rOk">Fertig</button></div>`,()=>{
   $('rR').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;b.rating=+x.dataset.n;$('rR').innerHTML=stars(b.rating);save()};
@@ -703,7 +716,7 @@ function removeSamples(){const before=snap();S.books=S.books.filter(b=>!b.sample
 /* ---------- Ereignisse ---------- */
 document.addEventListener('click',e=>{
  const x=e.target.closest('[data-book],[data-prog],[data-plus],[data-ch]');if(!x)return;
- if(x.dataset.book)bookSheet(x.dataset.book);
+ if(x.dataset.book)detailSheet(x.dataset.book);
  else if(x.dataset.prog)progSheet(x.dataset.prog);
  else if(x.dataset.plus)plus(x.dataset.plus,10);
  else if(x.dataset.ch)chSheet(x.dataset.ch);
@@ -711,12 +724,11 @@ document.addEventListener('click',e=>{
 $('addBtn').onclick=()=>bookSheet(null);
 $('addCh').onclick=()=>chSheet(null);
 $('sort').onchange=e=>{S.sort=e.target.value;save()};
-$('view').onclick=e=>{const x=e.target.closest('[data-v]');if(!x)return;S.view=x.dataset.v;save()};
 $('exp').onclick=doExport;$('nBk').onclick=doExport;
 $('impT').onclick=()=>impSheet('');
 $('impF').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)fl.text().then(t=>impSheet(t));e.target.value=''};
 $('rmSamples').onclick=removeSamples;
-$('fillAll').onclick=()=>{const l=S.books.filter(b=>!b.img&&!COV[b.id]);if(!l.length){toast('Alle Bücher haben schon ein Cover');return}toast('Suche Cover …');queueCovers(l,true)};$('rmS2').onclick=removeSamples;
+$('fillAll').onclick=()=>{const l=S.books.filter(b=>!COV[b.id]);if(!l.length){toast('Alle Bücher haben schon ein Cover');return}toast('Suche Cover …');queueCovers(l,true)};$('rmS2').onclick=removeSamples;
 $('wipe').onclick=()=>sheet('Alles löschen?','<p>Damit werden alle Bücher, Challenges und dein Leseverlauf auf diesem Gerät gelöscht.</p><div class="row"><button class="btn acc" type="button" id="wOk">Ja, alles löschen</button><button class="btn ghost" type="button" id="wNo">Abbrechen</button></div>',()=>{
  $('wOk').onclick=()=>{const before=snap();S=blank();shut();save();toast('Alles gelöscht',before)};$('wNo').onclick=shut;
 });
@@ -726,8 +738,10 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});
 const ro=new ResizeObserver(()=>{if(S&&$('shelves').clientWidth!==lastW)renderCase()});
 ro.observe($('shelves'));
 
-load(null);render();
-loadCovers().then(()=>{renderNow();renderCase();queueCovers(S.books.filter(b=>!b.img&&!b.ck&&!COV[b.id]))});
+load(null);
+{let done=false;const go=()=>{if(done)return;done=true;render()};
+ loadCovers().then(()=>{if(done)renderNow();else go();queueCovers(S.books.filter(b=>!COV[b.id]&&(b.img||!b.ck)))});
+ setTimeout(go,700);}
 }
 </script>
 </body>
