@@ -42,7 +42,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </style>
 <header class="top"><div class="wrap hdr">
   <div><h1 id="title">Mein Bücherregal</h1><p class="sub" id="stats">&nbsp;</p></div>
-  <div class="hb"><button class="btn acc" id="addBtn" type="button">+ Buch</button></div>
+  <div class="hb"><button class="btn ib" id="saveBtn" type="button" aria-label="Regal als Datei sichern" title="Als Datei sichern"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 3h11.2L21 7.8V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 2v4.5h8.5V5H7zm5 7.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></svg></button><button class="btn acc" id="addBtn" type="button">+ Buch</button></div>
 </div></header>
 
 <style>
@@ -112,6 +112,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .seg.vseg{background:rgba(0,0,0,.25)}.vseg button{color:var(--on)!important;padding:8px 12px!important}.vseg button[aria-pressed=true]{color:var(--ink)!important}
 a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.btn.ib{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.cl summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.cl ul{list-style:none;margin:0 0 4px;padding:0;display:flex;flex-direction:column;gap:5px}
+.cl li{display:flex;gap:8px;align-items:baseline;font-size:15px;line-height:1.3}
+.cl li b{flex:none;min-width:46px}.cl li.read{opacity:.72}.cl li.reading{font-weight:700}
+.pick{display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto;padding:2px}
+.sh .pk{display:flex;flex-direction:row;gap:10px;align-items:center;background:var(--line);border-radius:12px;padding:8px 10px;min-height:48px;font-weight:700;cursor:pointer;line-height:1.25}
+.sh .pk input{width:22px;height:22px;min-height:0;padding:0;flex:none;accent-color:var(--acc)}
+.pk small{display:block;font-weight:600;opacity:.7;font-size:13px}
 @media(max-width:600px){.case{--sh:178px;padding:0 10px}.ba{display:none}.bt{max-height:100%!important}.crown,.base{margin:0 -14px}.shelf::after,.wrow::after{left:-18px;right:-18px}}
 </style>
 <section class="wrap sec">
@@ -179,7 +188,7 @@ details ol{margin:4px 0 0;padding-left:22px}
     <label class="f">Name vom Regal<input id="shelfName" maxlength="60" placeholder="z. B. Mein Lese-Eck" autocomplete="off"></label>
     <div>
       <p style="margin:0 0 10px">Deine Bücher werden nur auf diesem Handy gespeichert. Mach ab und zu ein Backup und heb den Text z. B. in einer Notiz auf. So kannst du alles wiederherstellen oder auf ein neues Handy umziehen.</p>
-      <div class="row"><button class="btn acc" id="exp" type="button">Backup kopieren</button><button class="btn" id="impT" type="button">Backup einfügen</button><label class="btn" for="impF">Backup-Datei laden</label><input class="vh" type="file" id="impF" accept=".json,.txt,application/json,text/plain"></div>
+      <div class="row"><button class="btn acc" id="expF" type="button">Als Datei sichern</button><button class="btn" id="exp" type="button">Backup kopieren</button><button class="btn" id="impT" type="button">Backup einfügen</button><label class="btn" for="impF">Backup-Datei laden</label><input class="vh" type="file" id="impF" accept=".json,.txt,application/json,text/plain"></div>
       <label class="ck"><input type="checkbox" id="bkCov" checked> Cover-Fotos mitsichern (das Backup wird dann größer)</label>
       <p class="mute" id="bkInfo" style="margin:8px 0 0"></p>
     </div>
@@ -395,20 +404,21 @@ function readCover(file){return new Promise((res,rej)=>{
  im.src=u;
 })}
 const R=st=>S.books.filter(b=>b.status===st);
-const blank=()=>({v:1,name:'',books:[],log:[],ch:[],sort:'date',view:'cover',bk:0});
+const blank=()=>({v:1,name:'',books:[],log:[],ch:[],sort:'date',view:'cover',bk:0,mg:0});
 
 function norm(d){
  if(!d||!Array.isArray(d.books))return null;
  const o=blank(),t=today();
  o.name=String(d.name||'').slice(0,60);
  o.books=d.books.filter(b=>b&&b.title).map(b=>({id:String(b.id||uid()),title:String(b.title).slice(0,200),author:String(b.author||'').slice(0,120),pages:Math.max(1,Math.round(+b.pages)||300),status:['read','reading','want'].includes(b.status)?b.status:'want',color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:PAL[hash(b.title)%PAL.length],page:Math.max(0,Math.round(+b.page)||0),rating:clamp(Math.round(+b.rating)||0,0,5),finished:dRe.test(b.finished)?b.finished:'',added:dRe.test(b.added)?b.added:t,note:String(b.note||'').slice(0,2000),sample:b.sample?1:0}));
- d.books.filter(b=>b&&b.title).forEach((b,i)=>{const x=o.books[i];x.img=typeof b.img==='string'&&URLRE.test(b.img)&&b.img.length<1500?b.img:'';x.ck=b.ck?1:0;x.sc=/^#[0-9a-f]{6}$/i.test(b.sc||'')?b.sc:'';x.sr=+b.sr>0&&+b.sr<1.5?+b.sr:0});
+ d.books.filter(b=>b&&b.title).forEach((b,i)=>{const x=o.books[i];x.img=typeof b.img==='string'&&URLRE.test(b.img)&&b.img.length<1500?b.img:'';x.ck=b.ck?1:0;x.sc=/^#[0-9a-f]{6}$/i.test(b.sc||'')?b.sc:'';x.sr=+b.sr>0&&+b.sr<1.5?+b.sr:0;x.hp=+b.hp>=50&&+b.hp<=100?Math.round(+b.hp):0;x.nsp=b.nsp?1:0});
  o.books.forEach(b=>{b.page=Math.min(b.page,b.pages)});
  o.log=(Array.isArray(d.log)?d.log:[]).filter(l=>l&&dRe.test(l.d)).map(l=>Object.assign({d:l.d,b:String(l.b||''),p:Math.round(+l.p)||0},l.s?{s:1}:{}));
- o.ch=(Array.isArray(d.ch)?d.ch:[]).filter(c=>c&&dRe.test(c.start)&&dRe.test(c.end)).map(c=>({id:String(c.id||uid()),name:String(c.name||'').slice(0,80),kind:c.kind==='books'?'books':'pages',target:Math.max(1,Math.round(+c.target)||1),start:c.start,end:c.end,sample:c.sample?1:0}));
+ o.ch=(Array.isArray(d.ch)?d.ch:[]).filter(c=>c&&dRe.test(c.start)&&dRe.test(c.end)).map(c=>({id:String(c.id||uid()),name:String(c.name||'').slice(0,80),kind:['books','list'].includes(c.kind)?c.kind:'pages',books:Array.isArray(c.books)?c.books.map(String).slice(0,300):[],target:Math.max(1,Math.round(+c.target)||1),start:c.start,end:c.end,sample:c.sample?1:0}));
  o.sort=['date','color','title','author'].includes(d.sort)?d.sort:'date';
  o.view=d.view==='spine'?'spine':'cover';
  o.bk=+d.bk||0;
+ o.mg=+d.mg||0;
  return o;
 }
 
@@ -425,6 +435,60 @@ function sample(){
  return{books,log,ch:[{id:uid(),name:'30-Tage-Challenge',kind:'pages',target:600,start:addDays(t,-14),end:addDays(t,15),sample:1}]};
 }
 
+/* Echte Buchruecken (aus Fotos ausgeschnitten), [Titel-Schluessel, Datei, Buchhoehe in cm] */
+const BS=[['celaenasgeschichte','tog0',19.1],['erwahlte','tog1',19.1],['kriegerinimschatten','tog2',19.1],['erbindesfeuers','tog3',19.1],['koniginderfinsternis','tog4',19.1],['sturmbezwingerin','tog5',19.1],['verwundetekrieger','tog6',19.1],['ascheundzorn','tog7',19.1],
+ ['houseofearthandblood','hoeab',19.8],['houseofskyandbreath','hosab',19.8],['fourthwing','fw',19.7],['ironflame','iron',19.7],['onyxstorm','onyx',19.7],['threshingday','td',24],['beachread','br',20.3]];
+const nk=s=>String(s||'').toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const bsOf=b=>{const t=nk(b.title);return BS.find(x=>t.includes(x[0]))};
+let covReady=false,bsBusy=false;
+async function fillBS(){
+ if(!covReady||bsBusy||!S)return;bsBusy=true;let ch=false;
+ try{for(const b of [...S.books]){
+  const m=bsOf(b);if(!m||b.nsp||COV[b.id+'#s'])continue;
+  try{
+   const r=await fetch('spines/'+m[1]+'.jpg');if(!r.ok)continue;const bl=await r.blob();
+   const d=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(bl)});
+   const sr=await new Promise(res=>{const im=new Image();im.onload=()=>res(im.naturalWidth/im.naturalHeight);im.onerror=()=>res(0);im.src=d});
+   if(!S.books.includes(b)||COV[b.id+'#s']||b.nsp||!sr||!COVRE.test(d))continue;
+   putCover(b.id+'#s',d);b.sr=Math.round(sr*1000)/1000;b.hp=Math.round(96*m[2]/24);ch=true;
+  }catch(e){}
+ }}finally{bsBusy=false}
+ if(ch){persist();renderCase()}
+}
+/* Ihre Buecher (einmalig eingeraeumt): [Titel, Autor, Seiten, Status, Seite] */
+const MY=[['Throne of Glass – Celaenas Geschichte','Sarah J. Maas',512],['Throne of Glass – Die Erwählte','Sarah J. Maas',512],['Throne of Glass – Kriegerin im Schatten','Sarah J. Maas',528],['Throne of Glass – Erbin des Feuers','Sarah J. Maas',672],['Throne of Glass – Königin der Finsternis','Sarah J. Maas',768],['Throne of Glass – Die Sturmbezwingerin','Sarah J. Maas',848],['Throne of Glass – Der verwundete Krieger','Sarah J. Maas',832],['Throne of Glass – Herrscherin über Asche und Zorn','Sarah J. Maas',1104],
+ ['House of Earth and Blood','Sarah J. Maas',802],['House of Sky and Breath','Sarah J. Maas',768],['House of Flame and Shadow','Sarah J. Maas',848,'reading',732],
+ ['Fourth Wing','Rebecca Yarros',576],['Iron Flame','Rebecca Yarros',800],['Onyx Storm','Rebecca Yarros',672],['Threshing Day','Rebecca Yarros',224],['Beach Read','Emily Henry',361]];
+const MYC=['#c7baa8','#b5aba7','#bcac9c','#c3b6a5','#ccbdab','#d1c4b2','#c0a38e','#d2b8a1','#a65957','#4d5055','#2c2a3a','#403931','#413934','#464e54','#7c746f','#8a96a1'];
+function migrate(){
+ if(S.mg>=1)return false;
+ const t=today(),ids=[];
+ S.books=S.books.filter(b=>!b.sample);S.log=S.log.filter(l=>!l.s);S.ch=S.ch.filter(c=>!c.sample);
+ MY.forEach(([title,author,pages,st,pg],i)=>{
+  const k=nk(title.replace(/^Throne of Glass – /,'')),bk=BS.find(x=>nk(title).includes(x[0]));
+  let b=S.books.find(x=>!ids.includes(x.id)&&(nk(x.title).includes(k)||(bk&&bsOf(x)===bk)));
+  if(!b){b={id:uid(),title,author,pages,status:'want',color:MYC[i],page:0,rating:0,finished:'',added:t,note:'',sample:0,img:'',ck:0,sc:'',sr:0,hp:0,nsp:0};S.books.push(b)}
+  if(st==='reading'){if(b.status!=='read'){b.status='reading';b.page=Math.min(b.pages,Math.max(b.page||0,pg))}}
+  else if(b.status!=='read'){b.status='read';b.page=b.pages}
+  ids.push(b.id);
+ });
+ ids.length=11;
+ const ex=S.ch.find(c=>c.start==='2026-10-11'&&c.end==='2026-12-24');
+ if(ex){if(ex.kind!=='list'){ex.kind='list';ex.books=ids}if(!ex.name)ex.name='Throne of Glass & Crescent City'}
+ else S.ch.unshift({id:uid(),name:'Throne of Glass & Crescent City',kind:'list',books:ids,target:1,start:'2026-10-11',end:'2026-12-24',sample:0});
+ S.mg=1;return true;
+}
+async function saveFile(){
+ const covers={};for(const b of S.books)for(const k of [b.id,b.id+'#s'])if(COV[k])covers[k]=COV[k];
+ const txt=JSON.stringify({app:'buecherregal',v:1,saved:today(),data:S,covers}),name=`Buecherregal-${today()}.json`;
+ const ok=()=>{S.bk=Date.now();save();toast('Gesichert! Zurückholen geht in den Einstellungen mit „Backup-Datei laden“.')};
+ let f=null;try{f=new File([txt],name,{type:'application/json'})}catch(e){}
+ if(f&&navigator.canShare&&navigator.share){let can=false;try{can=navigator.canShare({files:[f]})}catch(e){}
+  if(can){try{await navigator.share({files:[f],title:'Bücherregal-Backup'});ok()}catch(e){if(!e||e.name!=='AbortError'){dlFile(txt,name);ok()}}return}}
+ dlFile(txt,name);ok();
+}
+function dlFile(txt,name){const u=URL.createObjectURL(new Blob([txt],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+
 function load(fb){
  let d=null;
  try{const r=localStorage.getItem(KEY);if(r){d=norm(JSON.parse(r));fromStore=!!d}}catch(e){storeOK=false}
@@ -433,7 +497,7 @@ function load(fb){
  S=d;
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));storeOK=true}catch(e){storeOK=false}}
-function save(){persist();render()}
+function save(){persist();render();fillBS()}
 const snap=()=>JSON.stringify(S);
 const hasSamples=()=>S.books.some(b=>b.sample)||S.ch.some(c=>c.sample);
 const pct=b=>b.pages?Math.round(b.page/b.pages*100):0;
@@ -457,7 +521,7 @@ function renderNow(){
  const rs=R('reading');
  $('now').innerHTML=rs.length?rs.map(b=>{const p=pct(b);return `<div class="nc"><div data-book="${esc(b.id)}" style="cursor:pointer">${cover(b)}</div><div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div><div><b>${p} %</b> <span class="mute">· Seite ${b.page} von ${b.pages} · noch ${b.pages-b.page}</span></div><div class="row"><button class="btn acc sm" type="button" data-prog="${esc(b.id)}">Fortschritt eintragen</button><button class="btn sm" type="button" data-plus="${esc(b.id)}">+10 Seiten</button></div></div></div>`}).join('')
   :'<div class="empty">Gerade liest du nichts. Tippe unten auf ein Buch vom Stapel „Will ich lesen“ oder füge mit „+ Buch“ ein neues hinzu.</div>';
- const act=S.ch.filter(c=>c.kind==='pages').map(c=>({c,s:cs(c)})).filter(x=>['ok','warn','bad'].includes(x.s.st)).sort((a,b)=>b.s.perDay-a.s.perDay)[0];
+ const act=S.ch.filter(c=>c.kind!=='books').map(c=>({c,s:cs(c)})).filter(x=>['ok','warn','bad'].includes(x.s.st)).sort((a,b)=>b.s.perDay-a.s.perDay)[0];
  if(act){
   const need=Math.ceil(act.s.perDay),td=act.s.todayDone,ok=td>=need;
   $('goal').innerHTML=`<div class="goal"><div>${ok?'Tagesziel geschafft!':'Tagesziel'} für „${esc(act.c.name||'Challenge')}“: <b>${fmtN(td)}</b> von ${fmtN(need)} Seiten heute${ok?'':' · noch '+fmtN(need-td)}</div><div class="bar"><i style="width:${clamp(need?td/need*100:100,0,100)}%"></i></div></div>`;
@@ -468,12 +532,13 @@ function pack(items,W,g){const rows=[[]];let w=0;for(const it of items){if(rows[
 const SORT={date:(a,b)=>(a.finished||a.added).localeCompare(b.finished||b.added),color:(a,b)=>hue(a.color)-hue(b.color),title:(a,b)=>a.title.localeCompare(b.title,'de'),author:(a,b)=>last(a.author).localeCompare(last(b.author),'de')};
 
 const tsh=t=>t==='#1d1712'?'rgba(255,255,255,.6)':'rgba(0,0,0,.65)';
-const spW=(b,k,sh)=>COVURL[b.id+'#s']&&b.sr?Math.round(clamp(sh*(74+hash(b.id)%23)/100*b.sr,16,90)):Math.round(clamp(16+b.pages/13,24,60)*k);
+const hpc=b=>b.hp||74+hash(b.id)%23;
+const spW=(b,k,sh)=>COVURL[b.id+'#s']&&b.sr?Math.round(clamp(sh*hpc(b)/100*b.sr,16,90)):Math.round(clamp(16+b.pages/13,24,60)*k);
 function spine(b,w){
  const sp=COVURL[b.id+'#s'];
- if(sp)return `<button class="bk ph" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--bg:url(${sp});width:${w}px;height:${74+hash(b.id)%23}%" aria-label="${esc(b.title)}${b.author?' von '+esc(b.author):''}"></button>`;
+ if(sp)return `<button class="bk ph" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--bg:url(${sp});width:${w}px;height:${hpc(b)}%" aria-label="${esc(b.title)}${b.author?' von '+esc(b.author):''}"></button>`;
  const h=hash(b.id),fs=clamp(w*.4,13,17).toFixed(1),u=COVURL[b.id],t=tc(u&&b.sc?b.sc:b.color);
- return `<button class="bk ${u?'real':'s'+h%4}" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--t:${t};--ts:${tsh(t)};${u?`--bg:url(${u});`:''}font-family:${font(b)};width:${w}px;height:${74+h%23}%;font-size:${fs}px" aria-label="${esc(b.title)}${b.author?' von '+esc(b.author):''}"><span class="bt">${esc(b.title)}</span>${w>=32&&b.author?`<span class="ba">${esc(last(b.author))}</span>`:''}</button>`;
+ return `<button class="bk ${u?'real':'s'+h%4}" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--t:${t};--ts:${tsh(t)};${u?`--bg:url(${u});`:''}font-family:${font(b)};width:${w}px;height:${hpc(b)}%;font-size:${fs}px" aria-label="${esc(b.title)}${b.author?' von '+esc(b.author):''}"><span class="bt">${esc(b.title)}</span>${w>=32&&b.author?`<span class="ba">${esc(last(b.author))}</span>`:''}</button>`;
 }
 function flat(b,w){
  const h=hash(b.id),sp=COVURL[b.id+'#s'],th=sp&&b.sr?Math.round(clamp(w*b.sr,16,44)):Math.round(clamp(14+b.pages/26,22,36)),u=sp||COVURL[b.id],t=tc(u&&b.sc?b.sc:b.color);
@@ -500,6 +565,16 @@ function renderCase(){
 
 function cs(c){
  const t=today(),inR=d=>d>=c.start&&d<=c.end;let done=0,td=0;
+ if(c.kind==='list'){
+  const bs=c.books.map(id=>S.books.find(b=>b.id===id)).filter(Boolean),set=new Set(bs.map(b=>b.id));
+  const tot=bs.reduce((a,b)=>a+b.pages,0),dn=bs.reduce((a,b)=>a+(b.status==='read'?b.pages:b.status==='reading'?b.page:0),0);
+  const tdd=inR(t)?Math.max(0,S.log.filter(l=>l.d===t&&set.has(l.b)).reduce((a,l)=>a+l.p,0)):0;
+  const total=diff(c.start,c.end)+1,soon=t<c.start,over=t>c.end,left=over?0:diff(soon?c.start:t,c.end)+1;
+  const remT=Math.max(0,tot-Math.max(0,dn-tdd)),perDay=left?remT/left:0,el=soon?0:Math.min(total,diff(c.start,t)),exp=tot*el/total;
+  const nr=bs.filter(b=>b.status==='read').length,pf=tot?dn/tot*100:0;
+  const st=bs.length&&nr===bs.length?'done':over?'over':soon?'soon':dn>=exp?'ok':dn>=exp*.85?'warn':'bad';
+  return{done:dn,todayDone:tdd,total,left,rem:Math.max(0,tot-dn),perDay,st,pct:Math.min(100,Math.floor(pf)),pf,tot,bs,nr};
+ }
  if(c.kind==='pages'){for(const l of S.log){if(inR(l.d))done+=l.p;if(l.d===t)td+=l.p}}
  else{const f=S.books.filter(b=>b.status==='read'&&b.finished&&inR(b.finished));done=f.length;td=f.filter(b=>b.finished===t).length}
  done=Math.max(0,done);td=inR(t)?Math.max(0,td):0;
@@ -513,18 +588,19 @@ const PILL={ok:['p-ok','Im Plan'],warn:['p-warn','Knapp dran'],bad:['p-bad','Etw
 
 function renderCh(){
  $('chs').innerHTML=S.ch.length?S.ch.map(c=>{
-  const s=cs(c),u=c.kind==='pages'?'Seiten':'Bücher',[pc,pl]=PILL[s.st];let main='';
-  if(s.st==='done')main=`<div class="big">Geschafft!</div><div class="mute">Du hast dein Ziel von ${fmtN(c.target)} ${u} erreicht.</div>`;
-  else if(s.st==='over')main=`<div class="mute">Die Challenge ist vorbei. Du hast ${fmtN(s.done)} von ${fmtN(c.target)} ${u} geschafft.</div>`;
-  else if(c.kind==='pages'){
+  const s=cs(c),L=c.kind==='list',u=c.kind==='books'?'Bücher':'Seiten',tg=L?s.tot:c.target,[pc,pl]=PILL[s.st];let main='';
+  if(s.st==='done')main=`<div class="big">Geschafft!</div><div class="mute">${L?`Du hast alle ${s.bs.length} Bücher gelesen.`:`Du hast dein Ziel von ${fmtN(c.target)} ${u} erreicht.`}</div>`;
+  else if(s.st==='over')main=`<div class="mute">Die Challenge ist vorbei. Du hast ${fmtN(s.done)} von ${fmtN(tg)} ${u} geschafft.</div>`;
+  else if(c.kind==='pages'||L){
    const n=Math.ceil(s.perDay);
-   main=`<div><span class="big">${fmtN(n)}</span> <b>Seiten pro Tag</b></div><div class="mute">${s.st==='soon'?'ab dem '+fmtD(c.start):'musst du ab heute lesen'}, um bis ${fmtD(c.end)} ${fmtN(c.target)} Seiten zu schaffen.</div>`
+   main=`<div><span class="big">${fmtN(n)}</span> <b>Seiten pro Tag</b></div><div class="mute">${s.st==='soon'?'ab dem '+fmtD(c.start):'musst du ab heute lesen'}, um bis ${fmtD(c.end)} ${L?`alle ${s.bs.length} Bücher zu schaffen.</div><div>Noch <b>${fmtN(s.rem)} Seiten</b> offen, das sind <b>${fmt1(100-s.pf)} %</b> von allen ${fmtN(s.tot)} Seiten.`:fmtN(c.target)+' Seiten zu schaffen.'}</div>`
     +(s.st==='soon'?'':`<div class="today">Heute: <b>${fmtN(s.todayDone)}</b> von ${fmtN(n)} Seiten${s.todayDone>=n?' – Tagesziel geschafft!':''}<div class="bar thin"><i style="width:${clamp(n?s.todayDone/n*100:100,0,100)}%"></i></div></div>`);
   }else{
    const rem=s.rem,every=s.left/rem,avg=avgPages();
    main=`<div><span class="big">${fmtN(rem)}</span> <b>${rem===1?'Buch':'Bücher'} noch</b></div><div class="mute">Das ist etwa ${every>=1?'alle '+fmt1(every)+' Tage ein Buch':fmt1(1/every)+' Bücher pro Tag'}. Bei ca. ${fmtN(avg)} Seiten pro Buch sind das rund ${fmtN(Math.ceil(rem*avg/s.left))} Seiten am Tag.</div>`;
   }
-  return `<div class="ch"><div class="chh"><h3>${esc(c.name||(fmtN(c.target)+' '+u))}</h3><span class="pill ${pc}">${pl}</span></div><div class="mute">${fmtD(c.start)} bis ${fmtD(c.end)}${s.left&&s.st!=='done'?' · noch '+s.left+(s.left===1?' Tag':' Tage'):''}</div>${main}<div class="bar" aria-hidden="true"><i style="width:${s.pct}%"></i></div><div class="row" style="justify-content:space-between"><span><b>${fmtN(s.done)}</b> von ${fmtN(c.target)} ${u} · ${s.pct} %</span><button class="btn sm" type="button" data-ch="${esc(c.id)}">Bearbeiten</button></div></div>`;
+  if(L)main+=`<details class="cl"><summary>${s.nr} von ${s.bs.length} Büchern fertig</summary><ul>${s.bs.map(b=>`<li class="${b.status}"><b>${b.status==='read'?'✓':b.status==='reading'?pct(b)+' %':'–'}</b><span>${esc(b.title)}${b.status==='reading'?` <small class="mute">· Seite ${b.page} von ${b.pages}</small>`:''}</span></li>`).join('')}</ul></details>`;
+  return `<div class="ch"><div class="chh"><h3>${esc(c.name||(L?'Bücher-Challenge':fmtN(c.target)+' '+u))}</h3><span class="pill ${pc}">${pl}</span></div><div class="mute">${fmtD(c.start)} bis ${fmtD(c.end)}${s.left&&s.st!=='done'?' · noch '+s.left+(s.left===1?' Tag':' Tage'):''}</div>${main}<div class="bar" aria-hidden="true"><i style="width:${L?s.pf:s.pct}%"></i></div><div class="row" style="justify-content:space-between"><span><b>${fmtN(s.done)}</b> von ${fmtN(tg)} ${u} · ${L?fmt1(s.pf):s.pct} %</span><button class="btn sm" type="button" data-ch="${esc(c.id)}">Bearbeiten</button></div></div>`;
  }).join(''):'<div class="empty">Noch keine Challenge. Leg eine an, z. B. „500 Seiten bis Silvester“. Dann siehst du, wie viele Seiten du pro Tag lesen musst.</div>';
 }
 
@@ -652,7 +728,7 @@ function spineSheet(id){
  sheet('Echter Buchrücken',`<p class="mute">Fotografiere den Rücken von deinem Buch. Oder such im Internet ein Bild, auf dem man das Buch von der Seite sieht, und speicher es in deinen Fotos. Danach schneidest du hier den Rücken zu.</p>
   <div class="row"><label class="btn acc" for="sF">Foto wählen</label><input class="vh" id="sF" type="file" accept="image/*"><a class="btn soft" href="https://www.google.com/search?tbm=isch&amp;q=${q}" target="_blank" rel="noopener">Im Internet suchen</a>${has?'<button class="btn ghost" id="sX" type="button">Rücken-Foto entfernen</button>':''}</div>
   <div id="sC"></div><p class="err" id="sE" role="alert"></p>`,()=>{
-  if($('sX'))$('sX').onclick=()=>{const before=snap();delCover(b.id+'#s');b.sr=0;shut();save();toast('Rücken-Foto entfernt')};
+  if($('sX'))$('sX').onclick=()=>{const before=snap();delCover(b.id+'#s');b.sr=0;b.nsp=1;shut();save();toast('Rücken-Foto entfernt')};
   let src=null,DW=0,DH=0,st={x:0,y:0,w:0,h:0},drag=null;
   const place=()=>{const x=$('crB');if(!x)return;Object.assign(x.style,{left:st.x+'px',top:st.y+'px',width:st.w+'px',height:st.h+'px'})};
   const layout=()=>{
@@ -729,30 +805,43 @@ function plus(id,n){
 
 function chSheet(id){
  const c=id?S.ch.find(x=>x.id===id):null;if(id&&!c)return;const t=today();
- const f=c||{name:'',kind:'pages',target:'',start:t,end:addDays(t,30)};let kind=f.kind;
+ const f=c||{name:'',kind:'pages',target:'',start:t,end:addDays(t,30)};let kind=f.kind;const old=c&&c.kind==='list'?c.books:[],sel=new Set(old),STL={read:'gelesen',reading:'lese ich gerade',want:'will ich lesen'},SO={reading:0,want:1,read:2};
  sheet(c?'Challenge bearbeiten':'Neue Challenge',`<form id="cf" class="sh2" novalidate>
   <label>Name<input id="cN" value="${esc(f.name)}" placeholder="z. B. Winter-Challenge" autocomplete="off"></label>
-  <div><span class="lbl">Was willst du schaffen?</span><div class="seg" id="cK"><button type="button" data-v="pages" aria-pressed="${kind==='pages'}">Seiten</button><button type="button" data-v="books" aria-pressed="${kind==='books'}">Bücher</button></div></div>
-  <label><span id="cTl"></span><input id="cT" type="number" inputmode="numeric" min="1" value="${f.target}" placeholder="z. B. 500"></label>
+  <div><span class="lbl">Was willst du schaffen?</span><div class="seg" id="cK"><button type="button" data-v="pages" aria-pressed="${kind==='pages'}">Seiten</button><button type="button" data-v="books" aria-pressed="${kind==='books'}">Bücher</button><button type="button" data-v="list" aria-pressed="${kind==='list'}">Bestimmte Bücher</button></div></div>
+  <label id="cTw"><span id="cTl"></span><input id="cT" type="number" inputmode="numeric" min="1" value="${kind==='list'?'':f.target}" placeholder="z. B. 500"></label>
+  <div id="cBw" hidden><span class="lbl">Welche Bücher gehören dazu?</span><div class="pick" id="cB">${[...S.books].sort((a,b)=>SO[a.status]-SO[b.status]||a.title.localeCompare(b.title,'de')).map(b=>`<label class="pk"><input type="checkbox" value="${esc(b.id)}"${sel.has(b.id)?' checked':''}><span>${esc(b.title)}<small>${fmtN(b.pages)} Seiten · ${STL[b.status]}${b.status==='reading'?' (Seite '+b.page+')':''}</small></span></label>`).join('')||'<p class="mute">Leg zuerst Bücher im Regal an.</p>'}</div></div>
   <div class="two"><label>Ab<input id="cS" type="date" value="${f.start}"></label><label>Bis<input id="cE" type="date" value="${f.end}"></label></div>
   <p class="mute" id="cP"></p><p class="err" id="cErr" role="alert"></p>
   <div class="row"><button class="btn acc" type="submit">Speichern</button>${c?'<button class="btn ghost" type="button" id="cDel">Löschen</button>':''}</div>
  </form>`,()=>{
+  const picked=()=>[...$('cB').querySelectorAll('input:checked')].map(i=>i.value);
   const prev=()=>{
+   $('cTw').hidden=kind==='list';$('cBw').hidden=kind!=='list';
+   if(kind==='list'){
+    const ids=picked(),bs=S.books.filter(b=>ids.includes(b.id)),s=$('cS').value,e=$('cE').value,t=today();
+    if(!bs.length){$('cP').textContent='Tipp die Bücher an, die zur Challenge gehören.';return}
+    const tot=bs.reduce((a,b)=>a+b.pages,0),dn=bs.reduce((a,b)=>a+(b.status==='read'?b.pages:b.status==='reading'?b.page:0),0);
+    let x=`${bs.length} ${bs.length===1?'Buch':'Bücher'} mit zusammen ${fmtN(tot)} Seiten. Schon gelesen: ${fmtN(dn)} Seiten (${fmt1(tot?dn/tot*100:0)} %). Noch offen: ${fmtN(tot-dn)} Seiten`;
+    if(dRe.test(s)&&dRe.test(e)&&e>=s&&t<=e&&tot>dn){const left=diff(t<s?s:t,e)+1;x+=`, also ${fmtN(Math.ceil((tot-dn)/left))} Seiten pro Tag bis zum ${fmtD(e)}`}else x+='.';
+    $('cP').textContent=x;return;
+   }
    $('cTl').textContent=kind==='pages'?'Wie viele Seiten?':'Wie viele Bücher?';
    const T=+$('cT').value,s=$('cS').value,e=$('cE').value;
    if(T>0&&dRe.test(s)&&dRe.test(e)&&e>=s){const days=diff(s,e)+1;$('cP').textContent=kind==='pages'?`Das sind ${fmtN(Math.ceil(T/days))} Seiten pro Tag über ${days} Tage.`:`Das ist etwa alle ${fmt1(days/T)} Tage ein Buch.`}
    else $('cP').textContent='';
   };
   $('cK').onclick=e=>{const x=e.target.closest('[data-v]');if(!x)return;kind=x.dataset.v;press($('cK'),x);prev()};
-  ['cT','cS','cE'].forEach(i=>{$(i).oninput=prev});prev();
+  ['cT','cS','cE'].forEach(i=>{$(i).oninput=prev});$('cB').addEventListener('change',prev);prev();
   $('cf').onsubmit=e=>{
    e.preventDefault();
-   const T=Math.round(+$('cT').value),s=$('cS').value,en=$('cE').value;
+   const pk=kind==='list'?picked():[],ids=[...old.filter(i=>pk.includes(i)),...pk.filter(i=>!old.includes(i))];
+   if(kind==='list'&&!ids.length){$('cErr').textContent='Tipp mindestens ein Buch an.';return}
+   const T=kind==='list'?Math.max(1,S.books.filter(b=>ids.includes(b.id)).reduce((a,b)=>a+b.pages,0)):Math.round(+$('cT').value),s=$('cS').value,en=$('cE').value;
    if(!(T>0)){$('cErr').textContent='Gib ein Ziel ein, z. B. 500.';return}
    if(!dRe.test(s)||!dRe.test(en)||en<s){$('cErr').textContent='Das Enddatum muss nach dem Start liegen.';return}
    const before=snap(),nc=c||{id:uid()};
-   Object.assign(nc,{name:$('cN').value.trim(),kind,target:T,start:s,end:en,sample:0});
+   Object.assign(nc,{name:$('cN').value.trim(),kind,target:T,books:ids,start:s,end:en,sample:0});
    if(!c)S.ch.push(nc);
    shut();save();toast('Challenge gespeichert',before);
   };
@@ -796,7 +885,7 @@ document.addEventListener('click',e=>{
 $('addBtn').onclick=()=>bookSheet(null);
 $('addCh').onclick=()=>chSheet(null);
 $('sort').onchange=e=>{S.sort=e.target.value;save()};
-$('exp').onclick=doExport;$('nBk').onclick=doExport;
+$('exp').onclick=doExport;$('nBk').onclick=doExport;$('saveBtn').onclick=saveFile;$('expF').onclick=saveFile;
 $('impT').onclick=()=>impSheet('');
 $('impF').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)fl.text().then(t=>impSheet(t));e.target.value=''};
 $('rmSamples').onclick=removeSamples;
@@ -810,9 +899,9 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});
 const ro=new ResizeObserver(()=>{if(S&&$('shelves').clientWidth!==lastW)renderCase()});
 ro.observe($('shelves'));
 
-load(null);
+load(null);if(migrate())persist();
 {let done=false;const go=()=>{if(done)return;done=true;render()};
- loadCovers().then(()=>{if(done){renderNow();renderCase()}else go();fillSc();queueCovers(S.books.filter(b=>!COV[b.id]&&(b.img||!b.ck)))});
+ loadCovers().then(()=>{if(done){renderNow();renderCase()}else go();covReady=true;fillSc();fillBS();queueCovers(S.books.filter(b=>!COV[b.id]&&(b.img||!b.ck)))});
  setTimeout(go,700);}
 }
 </script>
