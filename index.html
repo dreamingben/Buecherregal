@@ -186,7 +186,7 @@ details ol{margin:4px 0 0;padding-left:22px}
     <div class="row"><button class="btn" id="fillAll" type="button">Fehlende Cover suchen</button><button class="btn" id="rmSamples" type="button">Beispielbücher entfernen</button><button class="btn ghost" id="wipe" type="button">Alles löschen</button></div>
   </div>
 </section>
-<footer class="foot">Gespeichert auf diesem Gerät · kein Konto nötig · Cover und Buchdaten von Google Books und Open Library</footer>
+<footer class="foot">Gespeichert auf diesem Gerät · kein Konto nötig · Cover und Buchdaten von Open Library</footer>
 
 <style>
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:22px;width:min(560px,calc(100% - 24px));max-height:88vh;max-height:88dvh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.5)}
@@ -277,20 +277,46 @@ async function gb(q){
  const j=await r.json();
  return (j.items||[]).map(it=>{const v=it.volumeInfo||{},l=v.imageLinks||{},t=(l.thumbnail||l.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','');return{title:String(v.title||''),author:(v.authors||[]).join(', '),pages:+v.pageCount||0,year:String(v.publishedDate||'').slice(0,4),img:URLRE.test(t)?t:''}}).filter(x=>x.title);
 }
-async function ol(q){
- const r=await fetch('https://openlibrary.org/search.json?limit=10&fields=title,author_name,number_of_pages_median,cover_i,first_publish_year&q='+encodeURIComponent(q));if(!r.ok)throw new Error('ol');
- const j=await r.json();
- return (j.docs||[]).map(d=>({title:String(d.title||''),author:(d.author_name||[]).slice(0,2).join(', '),pages:+d.number_of_pages_median||0,year:String(d.first_publish_year||''),img:d.cover_i?`https://covers.openlibrary.org/b/id/${+d.cover_i}-L.jpg?default=false`:''})).filter(x=>x.title);
+const olImg=id=>`https://covers.openlibrary.org/b/id/${+id}-L.jpg?default=false`;
+async function ol(params){
+ const u=new URL('https://openlibrary.org/search.json');u.searchParams.set('limit','10');u.searchParams.set('fields','key,title,author_name,number_of_pages_median,cover_i,first_publish_year');
+ for(const [k,v] of Object.entries(params))if(v)u.searchParams.set(k,v);
+ const r=await fetch(u);if(!r.ok)throw new Error('ol');const j=await r.json();
+ return (j.docs||[]).map(d=>({key:/^\/works\/OL\d+W$/.test(d.key)?d.key:'',title:String(d.title||''),author:(d.author_name||[]).slice(0,2).join(', '),pages:+d.number_of_pages_median||0,year:String(d.first_publish_year||''),img:d.cover_i>0?olImg(d.cover_i):''})).filter(x=>x.title);
+}
+const normT=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+async function editions(key,title){
+ if(!key)return [];
+ const r=await fetch('https://openlibrary.org'+key+'/editions.json?limit=60');if(!r.ok)return [];
+ const j=await r.json(),t=normT(title),out=[];
+ for(const e of j.entries||[]){const id=(e.covers||[]).find(c=>c>0);if(!id)continue;const et=normT(e.title),de=(e.languages||[]).some(l=>l&&l.key==='/languages/ger');out.push({img:olImg(id),s:(t&&et&&(et.includes(t)||t.includes(et))?2:0)+(de?1:0)})}
+ out.sort((x,y)=>y.s-x.s);
+ return out;
 }
 async function search(q){
- let a=[];try{a=await gb(q)}catch(e){}
- if(a.filter(x=>x.img).length<3){try{a=a.concat(await ol(q.replace(/in(title|author):/g,'')))}catch(e){}}
+ let a=[];try{a=await ol({q})}catch(e){}
+ if(a.filter(x=>x.img).length<2){try{a=a.concat(await gb(q))}catch(e){}}
  return a;
 }
+async function bestCover(hit,title){
+ try{const ed=await editions(hit.key,title);if(ed.length&&(ed[0].s>=2||!hit.img))return ed[0].img}catch(e){}
+ return hit.img||'';
+}
 async function findCover(t,a){
- let r=await search(`intitle:${t}${a?' inauthor:'+last(a):''}`),hit=r.find(x=>x.img);
- if(!hit){r=await search((t+' '+(a||'')).trim());hit=r.find(x=>x.img)}
- return hit?hit.img:'';
+ let r=[];try{r=await ol({title:t,author:a?last(a):''})}catch(e){}
+ if(!r.length)try{r=await ol({q:(t+' '+(a||'')).trim()})}catch(e){}
+ const hit=r.find(x=>x.img)||r[0];
+ if(hit){const u=await bestCover(hit,t);if(u)return u}
+ try{const g=await gb(`intitle:${t}${a?' inauthor:'+last(a):''}`),x=g.find(y=>y.img);if(x)return x.img}catch(e){}
+ return '';
+}
+async function coverChoices(t,a){
+ const seen=new Set(),out=[],add=u=>{if(u&&!seen.has(u)){seen.add(u);out.push(u)}};
+ let r=[];try{r=await ol({q:(t+' '+(a||'')).trim()})}catch(e){}
+ for(const x of r.slice(0,2)){try{(await editions(x.key,t)).forEach(y=>add(y.img))}catch(e){}}
+ r.forEach(x=>add(x.img));
+ if(out.length<4){try{(await gb((t+' '+(a||'')).trim())).forEach(x=>add(x.img))}catch(e){}}
+ return out.slice(0,18);
 }
 function colorFromUrl(u){return new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';im.referrerPolicy='no-referrer';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);res(domColor(x.getImageData(0,0,16,16).data))}catch(e){res(null)}};im.onerror=()=>res(null);im.src=big(u)})}
 const Q=[];let filling=false,fillN=0,fillTell=false;
@@ -520,9 +546,9 @@ function bookSheet(id){
   $('fG').onclick=()=>{
    const q=($('fT').value+' '+$('fA').value).trim();if(!q){$('fE').textContent='Gib zuerst einen Titel ein.';return}
    $('fCg').innerHTML='<p class="mute">Suche Cover …</p>';
-   search(q).then(rs=>{const w=rs.filter(x=>x.img).slice(0,12);
-    $('fCg').innerHTML=w.length?w.map((x,i)=>`<button type="button" data-i="${i}" aria-label="Cover ${i+1}">${imgTag(x.img)}</button>`).join(''):'<p class="mute">Keine Cover gefunden. Du kannst ein eigenes Foto nehmen.</p>';
-    $('fCg').onclick=e=>{const y=e.target.closest('[data-i]');if(!y)return;img=w[+y.dataset.i].img;cov=null;covCh=true;$('fCg').innerHTML='';prevCv();tint(img)};
+   coverChoices($('fT').value.trim(),$('fA').value.trim()).then(w=>{
+    $('fCg').innerHTML=w.length?w.map((u,i)=>`<button type="button" data-i="${i}" aria-label="Cover ${i+1}">${imgTag(u)}</button>`).join(''):'<p class="mute">Keine Cover gefunden. Du kannst ein eigenes Foto nehmen.</p>';
+    $('fCg').onclick=e=>{const y=e.target.closest('[data-i]');if(!y)return;img=w[+y.dataset.i];cov=null;covCh=true;$('fCg').innerHTML='';prevCv();tint(img)};
    });
   };
   if(!b){
@@ -532,7 +558,7 @@ function bookSheet(id){
     tq=setTimeout(()=>{const my=++seq;$('fQr').innerHTML='<p class="mute">Suche …</p>';
      search(q).then(rs=>{if(my!==seq)return;rs=rs.slice(0,8);
       $('fQr').innerHTML=rs.length?rs.map((x,i)=>`<button type="button" data-i="${i}"><span class="qi">${x.img?imgTag(x.img):''}</span><span><b>${esc(x.title)}</b><small>${esc([x.author,x.pages?x.pages+' Seiten':'',x.year].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<p class="mute">Nichts gefunden. Trag das Buch einfach unten selbst ein.</p>';
-      $('fQr').onclick=e=>{const y=e.target.closest('[data-i]');if(!y)return;const x=rs[+y.dataset.i];$('fT').value=x.title;$('fA').value=x.author;if(x.pages)$('fP').value=x.pages;img=x.img||'';cov=null;covCh=true;$('fQr').innerHTML=`<p class="mute">Übernommen: ${esc(x.title)}</p>`;$('fE').textContent='';prevCv();if(img)tint(img)};
+      $('fQr').onclick=e=>{const y=e.target.closest('[data-i]');if(!y)return;const x=rs[+y.dataset.i];$('fT').value=x.title;$('fA').value=x.author;if(x.pages)$('fP').value=x.pages;img=x.img||'';cov=null;covCh=true;$('fQr').innerHTML=`<p class="mute">Übernommen: ${esc(x.title)}</p>`;$('fE').textContent='';prevCv();bestCover(x,x.title).then(u=>{if(u&&$('fT').value===x.title){img=u;prevCv();tint(u)}})};
      });
     },450);
    });
