@@ -188,7 +188,7 @@ details ol{margin:4px 0 0;padding-left:22px}
     <label class="f">Name vom Regal<input id="shelfName" maxlength="60" placeholder="z. B. Mein Lese-Eck" autocomplete="off"></label>
     <div>
       <p style="margin:0 0 10px">Deine Bücher werden nur auf diesem Handy gespeichert. Mach ab und zu ein Backup und heb den Text z. B. in einer Notiz auf. So kannst du alles wiederherstellen oder auf ein neues Handy umziehen.</p>
-      <div class="row"><button class="btn acc" id="expF" type="button">Als Datei sichern</button><button class="btn" id="exp" type="button">Backup kopieren</button><button class="btn" id="impT" type="button">Backup einfügen</button><label class="btn" for="impF">Backup-Datei laden</label><input class="vh" type="file" id="impF" accept=".json,.txt,application/json,text/plain"></div>
+      <div class="row"><button class="btn acc" id="expF" type="button">Als Datei sichern</button><button class="btn" id="exp" type="button">Backup kopieren</button><button class="btn" id="impT" type="button">Backup einfügen</button><button class="btn" id="safeB" type="button" hidden>Sicherheitskopien</button><label class="btn" for="impF">Backup-Datei laden</label><input class="vh" type="file" id="impF" accept=".json,.txt,application/json,text/plain"></div>
       <label class="ck"><input type="checkbox" id="bkCov" checked> Cover-Fotos mitsichern (das Backup wird dann größer)</label>
       <p class="mute" id="bkInfo" style="margin:8px 0 0"></p>
     </div>
@@ -456,9 +456,9 @@ async function fillBS(){
  if(ch){persist();renderCase()}
 }
 /* Ihre Buecher (einmalig eingeraeumt): [Titel, Autor, Seiten, Status, Seite] */
-const MY=[['Throne of Glass – Celaenas Geschichte','Sarah J. Maas',512],['Throne of Glass – Die Erwählte','Sarah J. Maas',512],['Throne of Glass – Kriegerin im Schatten','Sarah J. Maas',528],['Throne of Glass – Erbin des Feuers','Sarah J. Maas',672],['Throne of Glass – Königin der Finsternis','Sarah J. Maas',768],['Throne of Glass – Die Sturmbezwingerin','Sarah J. Maas',848],['Throne of Glass – Der verwundete Krieger','Sarah J. Maas',832],['Throne of Glass – Herrscherin über Asche und Zorn','Sarah J. Maas',1104],
- ['House of Earth and Blood','Sarah J. Maas',802],['House of Sky and Breath','Sarah J. Maas',768],['House of Flame and Shadow','Sarah J. Maas',848,'reading',732],
- ['Fourth Wing','Rebecca Yarros',576],['Iron Flame','Rebecca Yarros',800],['Onyx Storm','Rebecca Yarros',672],['Threshing Day','Rebecca Yarros',224],['Beach Read','Emily Henry',361]];
+const MY=[['Throne of Glass – Celaenas Geschichte','Sarah J. Maas',477],['Throne of Glass – Die Erwählte','Sarah J. Maas',495],['Throne of Glass – Kriegerin im Schatten','Sarah J. Maas',543],['Throne of Glass – Erbin des Feuers','Sarah J. Maas',653],['Throne of Glass – Königin der Finsternis','Sarah J. Maas',763],['Throne of Glass – Die Sturmbezwingerin','Sarah J. Maas',840],['Throne of Glass – Der verwundete Krieger','Sarah J. Maas',824],['Throne of Glass – Herrscherin über Asche und Zorn','Sarah J. Maas',1098],
+ ['House of Earth and Blood','Sarah J. Maas',799],['House of Sky and Breath','Sarah J. Maas',801],['House of Flame and Shadow','Sarah J. Maas',848,'reading',745],
+ ['Fourth Wing','Rebecca Yarros',561],['Iron Flame','Rebecca Yarros',786],['Onyx Storm','Rebecca Yarros',656],['Threshing Day','Rebecca Yarros',204],['Beach Read','Emily Henry',358]];
 const MYC=['#c7baa8','#b5aba7','#bcac9c','#c3b6a5','#ccbdab','#d1c4b2','#c0a38e','#d2b8a1','#a65957','#4d5055','#2c2a3a','#403931','#413934','#464e54','#7c746f','#8a96a1'];
 const AL=[['celaenasgeschichte','assassinsblade','assassinblade','assasinsblade','assasinblade'],['erwahlte'],['kriegerinimschatten','crownofmidnight'],['erbindesfeuers','heiroffire'],['koniginderfinsternis','queenofshadows'],['sturmbezwingerin','empireofstorms'],['verwundetekrieger','towerofdawn'],['ascheundzorn','kingdomofash'],
  ['houseofearthandblood','wenndasdunkelerwacht'],['houseofskyandbreath','wenneinsternerstrahlt'],['houseofflameandshadow','wenndieschattensicherheben'],['fourthwing'],['ironflame'],['onyxstorm'],['threshingday'],['beachread']];
@@ -472,6 +472,7 @@ function myIdx(b){
 /* Doppelte Buecher zusammenfuehren: Daten vom alten Eintrag auf das neue Buch mit echtem Ruecken, alten Eintrag entfernen */
 function dedupe(){
  if(S.mg>=2)return false;
+ safeCopy('Doppelte zusammenführen');
  const mine=new Set(MY.map(m=>nk(m[0]))),sc=b=>(b.rating?4:0)+(b.finished?2:0)+(b.note?2:0)+(b.status==='read'?1:0)+(b.page?1:0);let n=0;
  MY.forEach((m,i)=>{
   const nb=S.books.find(b=>nk(b.title)===nk(m[0]));if(!nb)return;
@@ -489,8 +490,28 @@ function dedupe(){
  });
  S.ch.forEach(c=>{c.sd=null});S.mg=2;return n;
 }
+/* Sicherheitskopie, bevor das Regal selbst etwas an den Daten aendert (die letzten 5) */
+const SAFE=KEY+'.safe';
+function safes(){try{const a=JSON.parse(localStorage.getItem(SAFE)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.data&&Array.isArray(x.data.books)):[]}catch(e){return[]}}
+function safeCopy(why){try{const a=safes();a.unshift({t:Date.now(),why,data:JSON.parse(snap())});localStorage.setItem(SAFE,JSON.stringify(a.slice(0,5)))}catch(e){}}
+function safeSheet(){
+ const a=safes();
+ sheet('Sicherheitskopien',`<p class="mute">Bevor das Regal selbst etwas an deinen Daten ändert, speichert es hier eine Kopie. Damit holst du den Stand von davor zurück (ohne Cover-Fotos).</p><div class="sh2">${a.map((x,i)=>{const d=new Date(x.t);return `<div class="row" style="justify-content:space-between;align-items:center"><span><b>${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</b><br><span class="mute">vor: ${esc(x.why||'Änderung')} · ${x.data.books.length} Bücher</span></span><button class="btn sm" type="button" data-sf="${i}">Wiederherstellen</button></div>`}).join('')||'<p>Noch keine Sicherheitskopie.</p>'}</div>`,()=>{
+  $('dlgB').querySelectorAll('[data-sf]').forEach(bt=>bt.onclick=()=>{const x=a[+bt.dataset.sf],d=x&&norm(x.data);if(!d)return;d.mg=Math.max(d.mg,S.mg);const before=snap();S=d;shut();save();toast('Stand von davor wiederhergestellt',before)});
+ });
+}
+/* Ihre Daten (von Ben nachgetragen): MY-Index -> [fertig gelesen am, Seiten] */
+const MYD={0:['2026-10-22',477],1:['2026-10-11',495],2:['2026-10-14',543],3:['2026-10-19',653],4:['2026-10-30',763],5:['2026-11-16',840],6:['2026-11-16',824],7:['2026-12-01',1098],
+ 8:['2026-12-07',799],9:['2026-12-13',801],11:['2026-09-15',561],12:['2026-09-25',786],13:['2026-10-05',656],14:['2026-10-13',204],15:['2026-09-10',358]};
+function patch3(){
+ if(S.mg>=3)return false;
+ safeCopy('Daten nachgetragen');let n=0;
+ for(const [i,[d,p]] of Object.entries(MYD))for(const b of S.books.filter(b=>myIdx(b)===+i)){Object.assign(b,{status:'read',finished:d,pages:p,page:p,sample:0});n++}
+ S.mg=3;return n;
+}
 function migrate(){
  if(S.mg>=1)return false;
+ safeCopy('Bücher einräumen');
  const t=today(),ids=[];
  S.books=S.books.filter(b=>!b.sample);S.log=S.log.filter(l=>!l.s);S.ch=S.ch.filter(c=>!c.sample);
  MY.forEach(([title,author,pages,st,pg],i)=>{
@@ -648,6 +669,7 @@ function renderSet(){
  const n=$('shelfName');if(document.activeElement!==n)n.value=S.name;
  $('bkInfo').textContent=(storeOK?'':'Achtung: Speichern klappt in diesem Browser gerade nicht. Mach bitte ein Backup. ')+(S.bk?'Letztes Backup: '+fmtD(iso(new Date(S.bk))):'Noch kein Backup gemacht.')+(covOK?'':' Cover-Fotos können in diesem Browser leider nicht dauerhaft gespeichert werden.');
  $('rmSamples').hidden=!hasSamples();
+ $('safeB').hidden=!safes().length;
 }
 
 /* ---------- Fenster ---------- */
@@ -917,7 +939,7 @@ $('addBtn').onclick=()=>bookSheet(null);
 $('addCh').onclick=()=>chSheet(null);
 $('sort').onchange=e=>{S.sort=e.target.value;save()};
 $('exp').onclick=doExport;$('nBk').onclick=doExport;$('saveBtn').onclick=saveFile;$('expF').onclick=saveFile;
-$('impT').onclick=()=>impSheet('');
+$('impT').onclick=()=>impSheet('');$('safeB').onclick=safeSheet;
 $('impF').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)fl.text().then(t=>impSheet(t));e.target.value=''};
 $('rmSamples').onclick=removeSamples;
 $('fillAll').onclick=()=>{const l=S.books.filter(b=>!COV[b.id]);if(!l.length){toast('Alle Bücher haben schon ein Cover');return}toast('Suche Cover …');queueCovers(l,true)};$('rmS2').onclick=removeSamples;
@@ -932,7 +954,7 @@ ro.observe($('shelves'));
 
 load(null);if(migrate())persist();
 {let done=false;const go=()=>{if(done)return;done=true;render()};
- loadCovers().then(()=>{if(done){renderNow();renderCase()}else go();covReady=true;const dd=dedupe();if(dd!==false){persist();render();if(dd)toast(`${dd} doppelte ${dd===1?'Buch':'Bücher'} zusammengeführt`)}fillSc();fillBS();queueCovers(S.books.filter(b=>!COV[b.id]&&(b.img||!b.ck)))});
+ loadCovers().then(()=>{if(done){renderNow();renderCase()}else go();covReady=true;const dd=dedupe(),p3=patch3();if(dd!==false||p3!==false){persist();render();if(dd)toast(`${dd} doppelte ${dd===1?'Buch':'Bücher'} zusammengeführt`);else if(p3)toast('Lese-Daten und Seitenzahlen eingetragen')}fillSc();fillBS();queueCovers(S.books.filter(b=>!COV[b.id]&&(b.img||!b.ck)))});
  setTimeout(go,700);}
 }
 </script>
