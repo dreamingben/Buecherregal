@@ -97,6 +97,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .bk.real span,.fb.real span{text-shadow:0 1px 3px var(--ts),0 0 6px var(--ts)}
 .fb span{position:relative;z-index:1;display:block;overflow:hidden;text-overflow:ellipsis}
 .fb.real::before{content:"";position:absolute;left:50%;top:50%;width:var(--h);height:var(--w);transform:translate(-50%,-50%) rotate(-90deg);background:var(--bg) no-repeat;background-size:1800% 100%;background-position:4% 0}
+.bk.ph{background-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 20%,rgba(255,255,255,0) 45%,rgba(0,0,0,.24)),var(--bg);background-size:100% 100%,100% 100%;background-repeat:no-repeat;padding:0}
+.fb.ph::before{content:"";position:absolute;left:50%;top:50%;width:var(--h);height:var(--w);transform:translate(-50%,-50%) rotate(90deg);background:var(--bg) no-repeat;background-size:100% 100%}
+.fb.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(0,0,0,.25))}
 .fb.real::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 45%,rgba(0,0,0,.3))}
 .dec{flex:none;margin-left:auto;position:relative;z-index:1;filter:drop-shadow(2px 3px 3px rgba(0,0,0,.45))}
 .hint{align-self:center;margin:0;padding:0 10px;color:rgba(255,236,214,.78);font-style:italic;font-size:15px;position:relative;z-index:1}
@@ -125,7 +128,7 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
     </div>
     <div class="base"></div>
   </div>
-  <p class="tip">Tippe auf ein Buch, um es herauszuziehen und das Cover zu sehen.</p>
+  <p class="tip">Tippe auf ein Buch, um es herauszuziehen. Dort kannst du auch den echten Buchrücken abfotografieren.</p>
 </section>
 
 <style>
@@ -226,6 +229,11 @@ dialog::backdrop{background:rgba(8,18,18,.62)}
 .pull{perspective:900px}.pull .cover{animation:pull .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes pull{from{transform:rotateY(-78deg) translateX(-40px) scale(.72);opacity:.3}to{transform:none;opacity:1}}
 .dn{font-style:italic;color:var(--mute);max-width:420px}
+.crop{position:relative;margin:0 auto;overflow:hidden;border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+.crop canvas{display:block;width:100%;height:100%}
+.box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
+.h{position:absolute;width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid var(--acc);touch-action:none}
+.tl{left:-17px;top:-17px}.br{right:-17px;bottom:-17px}
 .soft{background:var(--line)!important}.sh label.btn{flex-direction:row;font-size:15px;font-weight:800}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1a1410;color:#fff;padding:6px 8px 6px 16px;border-radius:16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:9;width:max-content;max-width:calc(100% - 24px);font-weight:700}
 .toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:44px;padding:0 8px;cursor:pointer}
@@ -288,7 +296,7 @@ function delCover(id){delete COV[id];if(COVURL[id]){URL.revokeObjectURL(COVURL[i
 async function loadCovers(){
  idb=await idbOpen();if(!idb){covOK=false;return}
  await new Promise(res=>{try{const tx=idb.transaction('covers'),q=tx.objectStore('covers').openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(typeof c.value==='string'&&COVRE.test(c.value)){COV[c.key]=c.value;setUrl(c.key,c.value)}c.continue()}};tx.oncomplete=res;tx.onerror=res}catch(e){res()}});
- if(fromStore){const ids=new Set(S.books.map(b=>b.id)),gone=Object.keys(COV).filter(k=>!ids.has(k));if(gone.length)idbDo(s=>gone.forEach(k=>{s.delete(k);delete COV[k]}))}
+ if(fromStore){const ids=new Set(S.books.map(b=>b.id)),gone=Object.keys(COV).filter(k=>!ids.has(k.replace(/#s$/,'')));if(gone.length)idbDo(s=>gone.forEach(k=>{s.delete(k);delete COV[k]}))}
 }
 /* Buchsuche: Google Books, sonst Open Library */
 const URLRE=/^https:\/\/[^\s"'<>`]+$/;
@@ -394,7 +402,7 @@ function norm(d){
  const o=blank(),t=today();
  o.name=String(d.name||'').slice(0,60);
  o.books=d.books.filter(b=>b&&b.title).map(b=>({id:String(b.id||uid()),title:String(b.title).slice(0,200),author:String(b.author||'').slice(0,120),pages:Math.max(1,Math.round(+b.pages)||300),status:['read','reading','want'].includes(b.status)?b.status:'want',color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:PAL[hash(b.title)%PAL.length],page:Math.max(0,Math.round(+b.page)||0),rating:clamp(Math.round(+b.rating)||0,0,5),finished:dRe.test(b.finished)?b.finished:'',added:dRe.test(b.added)?b.added:t,note:String(b.note||'').slice(0,2000),sample:b.sample?1:0}));
- d.books.filter(b=>b&&b.title).forEach((b,i)=>{const x=o.books[i];x.img=typeof b.img==='string'&&URLRE.test(b.img)&&b.img.length<1500?b.img:'';x.ck=b.ck?1:0;x.sc=/^#[0-9a-f]{6}$/i.test(b.sc||'')?b.sc:''});
+ d.books.filter(b=>b&&b.title).forEach((b,i)=>{const x=o.books[i];x.img=typeof b.img==='string'&&URLRE.test(b.img)&&b.img.length<1500?b.img:'';x.ck=b.ck?1:0;x.sc=/^#[0-9a-f]{6}$/i.test(b.sc||'')?b.sc:'';x.sr=+b.sr>0&&+b.sr<1.5?+b.sr:0});
  o.books.forEach(b=>{b.page=Math.min(b.page,b.pages)});
  o.log=(Array.isArray(d.log)?d.log:[]).filter(l=>l&&dRe.test(l.d)).map(l=>Object.assign({d:l.d,b:String(l.b||''),p:Math.round(+l.p)||0},l.s?{s:1}:{}));
  o.ch=(Array.isArray(d.ch)?d.ch:[]).filter(c=>c&&dRe.test(c.start)&&dRe.test(c.end)).map(c=>({id:String(c.id||uid()),name:String(c.name||'').slice(0,80),kind:c.kind==='books'?'books':'pages',target:Math.max(1,Math.round(+c.target)||1),start:c.start,end:c.end,sample:c.sample?1:0}));
@@ -460,13 +468,16 @@ function pack(items,W,g){const rows=[[]];let w=0;for(const it of items){if(rows[
 const SORT={date:(a,b)=>(a.finished||a.added).localeCompare(b.finished||b.added),color:(a,b)=>hue(a.color)-hue(b.color),title:(a,b)=>a.title.localeCompare(b.title,'de'),author:(a,b)=>last(a.author).localeCompare(last(b.author),'de')};
 
 const tsh=t=>t==='#1d1712'?'rgba(255,255,255,.6)':'rgba(0,0,0,.65)';
+const spW=(b,k,sh)=>COVURL[b.id+'#s']&&b.sr?Math.round(clamp(sh*(74+hash(b.id)%23)/100*b.sr,16,90)):Math.round(clamp(16+b.pages/13,24,60)*k);
 function spine(b,w){
+ const sp=COVURL[b.id+'#s'];
+ if(sp)return `<button class="bk ph" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--bg:url(${sp});width:${w}px;height:${74+hash(b.id)%23}%" aria-label="${esc(b.title)}${b.author?' von '+esc(b.author):''}"></button>`;
  const h=hash(b.id),fs=clamp(w*.4,13,17).toFixed(1),u=COVURL[b.id],t=tc(u&&b.sc?b.sc:b.color);
  return `<button class="bk ${u?'real':'s'+h%4}" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--t:${t};--ts:${tsh(t)};${u?`--bg:url(${u});`:''}font-family:${font(b)};width:${w}px;height:${74+h%23}%;font-size:${fs}px" aria-label="${esc(b.title)}${b.author?' von '+esc(b.author):''}"><span class="bt">${esc(b.title)}</span>${w>=32&&b.author?`<span class="ba">${esc(last(b.author))}</span>`:''}</button>`;
 }
 function flat(b,w){
- const h=hash(b.id),th=Math.round(clamp(14+b.pages/26,22,36)),u=COVURL[b.id],t=tc(u&&b.sc?b.sc:b.color);
- return `<button class="fb${u?' real':''}" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--t:${t};--ts:${tsh(t)};${u?`--bg:url(${u});`:''}font-family:${font(b)};width:${w}px;height:${th}px;--w:${w}px;--h:${th}px;transform:translateX(${h%15-7}px)" aria-label="${esc(b.title)}"><span>${esc(b.title)}</span></button>`;
+ const h=hash(b.id),sp=COVURL[b.id+'#s'],th=sp&&b.sr?Math.round(clamp(w*b.sr,16,44)):Math.round(clamp(14+b.pages/26,22,36)),u=sp||COVURL[b.id],t=tc(u&&b.sc?b.sc:b.color);
+ return `<button class="fb${sp?' ph':u?' real':''}" type="button" data-book="${esc(b.id)}" style="--c:${b.color};--t:${t};--ts:${tsh(t)};${u?`--bg:url(${u});`:''}font-family:${font(b)};width:${w}px;height:${th}px;--w:${w}px;--h:${th}px;transform:translateX(${h%15-7}px)" aria-label="${esc(b.title)}">${sp?'':`<span>${esc(b.title)}</span>`}</button>`;
 }
 
 function renderCase(){
@@ -476,7 +487,8 @@ function renderCase(){
  const W=sb.clientWidth-12,k=W<440?.84:1;
  const read=R('read').sort(SORT[S.sort]||SORT.date);
  $('readPlate').textContent='Gelesen · '+read.length+(read.length===1?' Buch':' Bücher');
- const rows=pack([...read.map(b=>({w:Math.round(clamp(16+b.pages/13,24,60)*k),b})),{w:54,d:'plant'}],W,2);
+ const sh=parseFloat(getComputedStyle(sb).getPropertyValue('--sh'))||196;
+ const rows=pack([...read.map(b=>({w:spW(b,k,sh),b})),{w:54,d:'plant'}],W,2);
  if(rows.length<2)rows.push([{w:50,d:'frame'}]);
  sb.innerHTML=rows.map((r,i)=>`<div class="shelf">${!read.length&&!i?'<p class="hint">Hier stehen bald deine gelesenen Bücher.</p>':''}${r.map(it=>it.d?DECOR[it.d]:spine(it.b,it.w)).join('')}</div>`).join('');
  const wb=$('wish'),WW=wb.clientWidth-12,kk=WW<440?.72:1,want=R('want'),piles=[];
@@ -627,10 +639,52 @@ function detailSheet(id){
   ${b.status==='reading'?`<div class="bar" style="width:min(320px,100%)"><i style="width:${pct(b)}%"></i></div><div class="mute">${pct(b)} % · Seite ${b.page} von ${b.pages}</div>`:''}
   ${b.status==='read'?`<div class="mute">${b.finished?'Gelesen am '+fmtD(b.finished):'Gelesen'}</div><div class="stars" id="dR">${stars(b.rating)}</div>`:''}
   ${b.note?`<p class="dn">${esc(b.note)}</p>`:''}
-  <div class="row" style="justify-content:center">${b.status==='want'?'<button class="btn acc" id="dA" type="button">Jetzt anfangen</button>':b.status==='reading'?'<button class="btn acc" id="dA" type="button">Fortschritt eintragen</button>':''}<button class="btn soft" id="dE" type="button">Bearbeiten</button></div></div>`,()=>{
+  <div class="row" style="justify-content:center">${b.status==='want'?'<button class="btn acc" id="dA" type="button">Jetzt anfangen</button>':b.status==='reading'?'<button class="btn acc" id="dA" type="button">Fortschritt eintragen</button>':''}<button class="btn soft" id="dS" type="button">${COVURL[b.id+'#s']?'Buchrücken ändern':'Echter Buchrücken'}</button><button class="btn soft" id="dE" type="button">Bearbeiten</button></div></div>`,()=>{
+  $('dS').onclick=()=>spineSheet(b.id);
   if($('dR'))$('dR').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;b.rating=+x.dataset.n;$('dR').innerHTML=stars(b.rating);save()};
   if($('dA'))$('dA').onclick=()=>{if(b.status==='want'){b.status='reading';b.page=0;b.sample=0;save()}progSheet(b.id)};
   $('dE').onclick=()=>bookSheet(b.id);
+ });
+}
+function spineSheet(id){
+ const b=S.books.find(x=>x.id===id);if(!b)return;
+ const has=!!COVURL[b.id+'#s'],q=encodeURIComponent(`${b.title} ${b.author} Buch Buchrücken`);
+ sheet('Echter Buchrücken',`<p class="mute">Fotografiere den Rücken von deinem Buch. Oder such im Internet ein Bild, auf dem man das Buch von der Seite sieht, und speicher es in deinen Fotos. Danach schneidest du hier den Rücken zu.</p>
+  <div class="row"><label class="btn acc" for="sF">Foto wählen</label><input class="vh" id="sF" type="file" accept="image/*"><a class="btn soft" href="https://www.google.com/search?tbm=isch&amp;q=${q}" target="_blank" rel="noopener">Im Internet suchen</a>${has?'<button class="btn ghost" id="sX" type="button">Rücken-Foto entfernen</button>':''}</div>
+  <div id="sC"></div><p class="err" id="sE" role="alert"></p>`,()=>{
+  if($('sX'))$('sX').onclick=()=>{const before=snap();delCover(b.id+'#s');b.sr=0;shut();save();toast('Rücken-Foto entfernt')};
+  let src=null,DW=0,DH=0,st={x:0,y:0,w:0,h:0},drag=null;
+  const place=()=>{const x=$('crB');if(!x)return;Object.assign(x.style,{left:st.x+'px',top:st.y+'px',width:st.w+'px',height:st.h+'px'})};
+  const layout=()=>{
+   const c=$('crC'),cr=$('cr');c.width=src.width;c.height=src.height;c.getContext('2d').drawImage(src,0,0);
+   const ar=src.width/src.height,maxW=$('sC').clientWidth||320;DW=Math.min(maxW,innerHeight*.55*ar);DH=DW/ar;cr.style.width=DW+'px';cr.style.height=DH+'px';
+   st={w:DW*.24,h:DH*.9,x:DW*.38,y:DH*.05};place();
+  };
+  $('sF').onchange=e=>{
+   const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;$('sE').textContent='';
+   const u=URL.createObjectURL(fl),im=new Image();
+   im.onload=()=>{
+    const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));src=document.createElement('canvas');src.width=Math.round(im.naturalWidth*sc);src.height=Math.round(im.naturalHeight*sc);src.getContext('2d').drawImage(im,0,0,src.width,src.height);URL.revokeObjectURL(u);
+    $('sC').innerHTML=`<p class="mute" style="font-size:14px;margin:4px 0 8px">Zieh den Rahmen genau auf den Buchrücken. Mit den Punkten an den Ecken änderst du die Größe.</p><div class="crop" id="cr"><canvas id="crC"></canvas><div class="box" id="crB"><i class="h tl"></i><i class="h br"></i></div></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn soft" id="crR" type="button">Drehen</button><button class="btn acc" id="crOk" type="button">Übernehmen</button></div>`;
+    layout();
+    const bx=$('crB');
+    bx.onpointerdown=ev=>{ev.preventDefault();const cl=ev.target.classList;drag={m:cl.contains('tl')?'tl':cl.contains('br')?'br':'mv',sx:ev.clientX,sy:ev.clientY,o:{...st}};try{bx.setPointerCapture(ev.pointerId)}catch(_){}};
+    bx.onpointermove=ev=>{if(!drag)return;const dx=ev.clientX-drag.sx,dy=ev.clientY-drag.sy,o=drag.o;
+     if(drag.m==='mv')st={...o,x:clamp(o.x+dx,0,DW-o.w),y:clamp(o.y+dy,0,DH-o.h)};
+     else if(drag.m==='br')st={...o,w:clamp(o.w+dx,10,DW-o.x),h:clamp(o.h+dy,24,DH-o.y)};
+     else{const nx=clamp(o.x+dx,0,o.x+o.w-10),ny=clamp(o.y+dy,0,o.y+o.h-24);st={x:nx,y:ny,w:o.w+o.x-nx,h:o.h+o.y-ny}}
+     place()};
+    bx.onpointerup=bx.onpointercancel=()=>{drag=null};
+    $('crR').onclick=()=>{const r=document.createElement('canvas');r.width=src.height;r.height=src.width;const x=r.getContext('2d');x.translate(r.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);src=r;layout()};
+    $('crOk').onclick=()=>{
+     const f=src.width/DW,sx=Math.round(st.x*f),sy=Math.round(st.y*f),sw=Math.max(4,Math.round(st.w*f)),sh=Math.max(10,Math.round(st.h*f));
+     const H=Math.min(640,sh),W=Math.max(4,Math.round(H*sw/sh)),out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,W,H);
+     putCover(b.id+'#s',out.toDataURL('image/jpeg',.88));b.sr=Math.round(sw/sh*1000)/1000;b.sample=0;shut();save();toast('Echter Buchrücken gespeichert');
+    };
+   };
+   im.onerror=()=>{URL.revokeObjectURL(u);$('sE').textContent='Das Bild konnte nicht geladen werden. Probier ein anderes.'};
+   im.src=u;
+  };
  });
 }
 function rateSheet(b){
@@ -708,7 +762,7 @@ function chSheet(id){
 
 /* ---------- Backup ---------- */
 function doExport(){
- const covers={};if($('bkCov').checked)for(const b of S.books)if(COV[b.id])covers[b.id]=COV[b.id];
+ const covers={};if($('bkCov').checked)for(const b of S.books)for(const k of [b.id,b.id+'#s'])if(COV[k])covers[k]=COV[k];
  const txt=JSON.stringify({app:'buecherregal',v:1,saved:today(),data:S,covers});
  const ok=()=>{S.bk=Date.now();save();toast('Backup kopiert! Füg es am besten in einer Notiz ein.')};
  try{navigator.clipboard.writeText(txt).then(ok,()=>manual(txt))}catch(e){manual(txt)}
@@ -724,7 +778,7 @@ function impSheet(pre){
   $('iOk').onclick=()=>{
    let d=null,cv=null;try{const j=JSON.parse($('iT').value.trim());d=norm(j.data||j);cv=j.covers}catch(e){}
    if(!d){$('iE').textContent='Das sieht nicht nach einem Backup aus. Kopier den ganzen Text noch mal.';return}
-   if(cv&&typeof cv==='object')for(const [k,v] of Object.entries(cv))if(d.books.some(b=>b.id===k)&&typeof v==='string'&&COVRE.test(v))putCover(k,v);
+   if(cv&&typeof cv==='object')for(const [k,v] of Object.entries(cv))if(d.books.some(b=>b.id===k||b.id+'#s'===k)&&typeof v==='string'&&COVRE.test(v))putCover(k,v);
    const before=snap();S=d;shut();save();toast(`Wiederhergestellt: ${d.books.length} Bücher`,before);queueCovers(S.books.filter(b=>!b.img&&!COV[b.id]));
   };
  });
