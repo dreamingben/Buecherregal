@@ -39,10 +39,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top h1{font-size:clamp(34px,7vw,52px);font-weight:800}
 .sub{margin:8px 0 0;opacity:.88;font-weight:700}
 .hb{display:flex;gap:8px;align-items:center}
+.spin svg{animation:spin .7s ease}@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <header class="top"><div class="wrap hdr">
   <div><h1 id="title">Mein Bücherregal</h1><p class="sub" id="stats">&nbsp;</p></div>
-  <div class="hb"><button class="btn ib" id="saveBtn" type="button" aria-label="Regal als Datei sichern" title="Als Datei sichern"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 3h11.2L21 7.8V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 2v4.5h8.5V5H7zm5 7.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></svg></button><button class="btn acc" id="addBtn" type="button">+ Buch</button></div>
+  <div class="hb"><button class="btn ib" id="refBtn" type="button" aria-label="Aktualisieren" title="Aktualisieren"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn ib" id="saveBtn" type="button" aria-label="Regal als Datei sichern" title="Als Datei sichern"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 3h11.2L21 7.8V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm2 2v4.5h8.5V5H7zm5 7.5a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4z"/></svg></button><button class="btn acc" id="addBtn" type="button">+ Buch</button></div>
 </div></header>
 
 <style>
@@ -54,7 +55,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cover img,.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .cover::after,.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.14) 5%,transparent 11%);pointer-events:none;border-radius:inherit}
 .ni{flex:1;display:flex;flex-direction:column;gap:6px}.ni h3{font-size:20px}
-.nc .btn{background:var(--line)}.nc .btn.acc{background:var(--acc)}
+.nc .btn{background:var(--line)}.nc .btn.acc{background:var(--acc)}.nc .btn.tmr{background:var(--ok);color:#0f3a2a}
 .goal{margin-top:12px;background:rgba(0,0,0,.22);border-radius:16px;padding:12px 14px;font-weight:700}
 .goal .bar{margin-top:8px;background:rgba(255,255,255,.16)}.goal .bar i{background:var(--ok)}
 .empty{border:2px dashed rgba(255,255,255,.35);border-radius:18px;padding:18px;text-align:center;font-weight:600}
@@ -138,6 +139,7 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
     <div class="base"></div>
   </div>
   <p class="tip">Tippe auf ein Buch, um es herauszuziehen. Dort kannst du auch den echten Buchrücken abfotografieren.</p>
+  <div class="row" style="margin-top:12px"><button class="btn" id="nextBtn" type="button">Was lese ich als Nächstes?</button></div>
 </section>
 
 <style>
@@ -150,6 +152,7 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
 .today{background:var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
 .bar.thin{height:8px;margin-top:6px;background:light-dark(#fff,#0f1a1a)}
 .ch .btn{background:var(--line)}
+.flash{animation:flash 1.1s ease}@keyframes flash{0%,100%{box-shadow:0 12px 30px rgba(0,0,0,.25)}25%{box-shadow:0 0 0 5px var(--acc),0 12px 30px rgba(0,0,0,.25)}}
 </style>
 <section class="wrap sec">
   <div class="sechead"><h2>Challenges</h2><button class="btn acc" id="addCh" type="button">+ Challenge</button></div>
@@ -158,16 +161,36 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
 
 <style>
 .stat{background:rgba(0,0,0,.2);border-radius:20px;padding:16px;margin-top:12px}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.fig b{display:block;font:800 clamp(28px,6vw,42px)/1.1 Fraunces,Georgia,serif}.fig span{font-size:14px;opacity:.85}
-.days{display:flex;align-items:flex-end;gap:4px;height:112px;margin-top:18px}
-.days div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
-.days i{width:100%;max-width:28px;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:3px}.days .td i{background:var(--ok)}
-.days small{font-size:13px;opacity:.8;line-height:1}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}
+.fig b{display:block;font:800 clamp(26px,6vw,40px)/1.1 Fraunces,Georgia,serif}.fig span{display:block;font-size:14px;opacity:.88;line-height:1.25}.fig small{display:block;font-size:13px;opacity:.7;margin-top:2px}
+.sh3{font-size:19px;margin:22px 0 8px}
+.months{display:flex;align-items:flex-end;gap:4px;height:104px}
+.months div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.months i{width:100%;max-width:30px;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:3px}.months .top i{background:var(--warn)}
+.months small{font-size:13px;opacity:.8;line-height:1}
+.wrapb{margin-top:16px;width:100%}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.calhead h3{font-size:22px;text-align:center}
+.cnav{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit;font-size:26px;line-height:1;cursor:pointer}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cw{text-align:center;font-size:13px;opacity:.7}
+.cd{position:relative;aspect-ratio:1;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0}
+.cd.l1{background:rgba(255,122,89,.3)}.cd.l2{background:rgba(255,122,89,.55)}.cd.l3{background:rgba(255,122,89,.8)}.cd.l4{background:#ff7a59;color:#2a140b}
+.cd.now{box-shadow:inset 0 0 0 2px var(--on)}.cd.sel{box-shadow:inset 0 0 0 3px var(--warn)}
+.cd i{position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--warn)}
+.leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;opacity:.85;margin-top:12px}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px}
+.calinfo{margin:12px 0 0;font-size:15px;line-height:1.45}
 </style>
 <section class="wrap sec">
-  <h2>Dein Lesejahr</h2>
-  <div class="stat"><div class="figs" id="figs"></div><div class="days" id="days" aria-hidden="true"></div><p class="mute" id="daysT" style="color:inherit;opacity:.85;margin:8px 0 0"></p></div>
+  <div class="sechead"><h2>Statistik</h2><select id="yr" class="sel" aria-label="Jahr"></select></div>
+  <div class="stat"><div class="figs" id="figs"></div>
+    <h3 class="sh3">Seiten pro Monat</h3><div class="months" id="months" aria-hidden="true"></div><p class="mute" id="monthsT" style="color:inherit;opacity:.85;margin:8px 0 0"></p>
+    <button class="btn acc wrapb" id="wrapBtn" type="button">Jahresrückblick ansehen</button>
+  </div>
+  <div class="stat"><div class="calhead"><button class="cnav" id="calP" type="button" aria-label="Vorheriger Monat">‹</button><h3 id="calT"></h3><button class="cnav" id="calN" type="button" aria-label="Nächster Monat">›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="leg"><span>wenig</span><i style="background:rgba(255,122,89,.3)"></i><i style="background:rgba(255,122,89,.55)"></i><i style="background:rgba(255,122,89,.8)"></i><i style="background:#ff7a59"></i><span>viel</span><i style="background:var(--warn);width:8px;height:8px;border-radius:50%;margin-left:12px"></i><span>Buch fertig</span></div>
+    <p class="calinfo" id="calI"></p>
+  </div>
 </section>
 
 <style>
@@ -243,10 +266,30 @@ dialog::backdrop{background:rgba(8,18,18,.62)}
 .box{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move;touch-action:none}
 .h{position:absolute;width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid var(--acc);touch-action:none}
 .tl{left:-17px;top:-17px}.br{right:-17px;bottom:-17px}
+.wrapov{position:fixed;inset:0;z-index:40;background:#111;display:flex;flex-direction:column}
+.wtop{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 0}
+.wdots{flex:1;display:flex;gap:4px}.wdots i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}.wdots i.on{background:#fff}
+.wtop .x{background:rgba(0,0,0,.28);color:#fff}
+.wsc{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}.wsc::-webkit-scrollbar{display:none}
+.ws{flex:0 0 100%;min-width:0;scroll-snap-align:start;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:76px 24px 116px;overflow:hidden}
+.wk{margin:0;font-weight:800;font-size:18px;opacity:.92}
+.wbig{font:800 clamp(72px,22vw,150px)/.95 Fraunces,Georgia,serif}
+.ws h2{font-size:clamp(28px,7vw,44px)}.ws .wmid{font-size:clamp(38px,10vw,66px)}
+.ws p{margin:0;font-size:18px;max-width:440px;opacity:.95}
+.wcov{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:400px;margin:6px 0}
+.wcov .cover{width:52px;height:78px;padding:0;box-shadow:2px 3px 8px rgba(0,0,0,.4)}.wcov .cover b,.wcov .cover small{display:none}
+.wone .cover{width:min(44vw,190px);height:auto;aspect-ratio:2/3;padding:14px}
+.wst{font-size:32px;color:#fff3c4;letter-spacing:3px}
+.wbars{display:flex;align-items:flex-end;gap:4px;height:120px;width:min(100%,380px);margin-top:6px}.wbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}.wbars i{width:100%;background:rgba(255,255,255,.75);border-radius:4px 4px 1px 1px;min-height:3px}.wbars .top i{background:#fff3c4}.wbars small{font-size:13px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,4px);grid-auto-columns:4px;gap:1px;margin-top:6px;max-width:100%;overflow:hidden}.heat i{border-radius:1px;background:rgba(255,255,255,.15)}.heat i.l1{background:rgba(255,255,255,.4)}.heat i.l2{background:rgba(255,255,255,.62)}.heat i.l3{background:rgba(255,255,255,.82)}.heat i.l4{background:#fff}.heat i.e{background:none}
+.wnav{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:10px;padding:0 16px calc(18px + env(safe-area-inset-bottom))}
+.wnav .btn{background:rgba(0,0,0,.3);color:#fff}.wnav .btn.acc{background:#fff;color:#1a1410}
+.tmn{background:var(--line);border-radius:12px;padding:10px 12px}
 .soft{background:var(--line)!important}.sh label.btn{flex-direction:row;font-size:15px;font-weight:800}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1a1410;color:#fff;padding:6px 8px 6px 16px;border-radius:16px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:9;width:max-content;max-width:calc(100% - 24px);font-weight:700}
-.toast button{background:none;border:0;color:var(--acc);font-weight:800;min-height:44px;padding:0 8px;cursor:pointer}
+.toast span{flex:1;min-width:0}.toast button{flex:none;background:none;border:0;color:var(--acc);font-weight:800;min-height:44px;padding:0 8px;cursor:pointer}
 </style>
+<div id="wrapov" class="wrapov" hidden role="dialog" aria-modal="true" aria-label="Jahresrückblick"><div class="wtop"><div class="wdots" id="wDots"></div><button class="x" id="wX" type="button" aria-label="Schließen">×</button></div><div class="wsc" id="wSc"></div><div class="wnav"><button class="btn" id="wP" type="button">Zurück</button><button class="btn acc" id="wN" type="button">Weiter</button></div></div>
 <dialog id="dlg" aria-labelledby="dlgT"><div class="dh"><h3 id="dlgT"></h3><button class="x" id="dlgX" type="button" aria-label="Schließen">×</button></div><div id="dlgB" class="sh"></div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
 
@@ -404,7 +447,7 @@ function readCover(file){return new Promise((res,rej)=>{
  im.src=u;
 })}
 const R=st=>S.books.filter(b=>b.status===st);
-const blank=()=>({v:1,name:'',books:[],log:[],ch:[],sort:'date',view:'cover',bk:0,mg:0});
+const blank=()=>({v:1,name:'',books:[],log:[],ch:[],sort:'date',view:'cover',bk:0,mg:0,tm:null});
 
 function norm(d){
  if(!d||!Array.isArray(d.books))return null;
@@ -413,12 +456,13 @@ function norm(d){
  o.books=d.books.filter(b=>b&&b.title).map(b=>({id:String(b.id||uid()),title:String(b.title).slice(0,200),author:String(b.author||'').slice(0,120),pages:Math.max(1,Math.round(+b.pages)||300),status:['read','reading','want'].includes(b.status)?b.status:'want',color:/^#[0-9a-f]{6}$/i.test(b.color)?b.color:PAL[hash(b.title)%PAL.length],page:Math.max(0,Math.round(+b.page)||0),rating:clamp(Math.round(+b.rating)||0,0,5),finished:dRe.test(b.finished)?b.finished:'',added:dRe.test(b.added)?b.added:t,note:String(b.note||'').slice(0,2000),sample:b.sample?1:0}));
  d.books.filter(b=>b&&b.title).forEach((b,i)=>{const x=o.books[i];x.img=typeof b.img==='string'&&URLRE.test(b.img)&&b.img.length<1500?b.img:'';x.ck=b.ck?1:0;x.sc=/^#[0-9a-f]{6}$/i.test(b.sc||'')?b.sc:'';x.sr=+b.sr>0&&+b.sr<1.5?+b.sr:0;x.hp=+b.hp>=50&&+b.hp<=100?Math.round(+b.hp):0;x.nsp=b.nsp?1:0});
  o.books.forEach(b=>{b.page=Math.min(b.page,b.pages)});
- o.log=(Array.isArray(d.log)?d.log:[]).filter(l=>l&&dRe.test(l.d)).map(l=>Object.assign({d:l.d,b:String(l.b||''),p:Math.round(+l.p)||0},l.s?{s:1}:{}));
+ o.log=(Array.isArray(d.log)?d.log:[]).filter(l=>l&&dRe.test(l.d)).map(l=>Object.assign({d:l.d,b:String(l.b||''),p:Math.round(+l.p)||0},l.s?{s:1}:{},+l.m>0?{m:Math.min(1440,Math.round(+l.m))}:{}));
  o.ch=(Array.isArray(d.ch)?d.ch:[]).filter(c=>c&&dRe.test(c.start)&&dRe.test(c.end)).map(c=>({id:String(c.id||uid()),name:String(c.name||'').slice(0,80),kind:['books','list'].includes(c.kind)?c.kind:'pages',books:Array.isArray(c.books)?c.books.map(String).slice(0,300):[],sd:c.sd&&dRe.test(c.sd.d)&&+c.sd.rem>=0?{d:c.sd.d,rem:Math.round(+c.sd.rem)}:null,target:Math.max(1,Math.round(+c.target)||1),start:c.start,end:c.end,sample:c.sample?1:0}));
  o.sort=['date','color','title','author'].includes(d.sort)?d.sort:'date';
  o.view=d.view==='spine'?'spine':'cover';
  o.bk=+d.bk||0;
  o.mg=+d.mg||0;
+ o.tm=d.tm&&d.tm.b&&+d.tm.t>0?{b:String(d.tm.b),t:+d.tm.t}:null;
  return o;
 }
 
@@ -552,7 +596,9 @@ const snap=()=>JSON.stringify(S);
 const hasSamples=()=>S.books.some(b=>b.sample)||S.ch.some(c=>c.sample);
 const pct=b=>b.pages?Math.round(b.page/b.pages*100):0;
 const avgPages=()=>{const r=R('read');return r.length?Math.round(r.reduce((a,b)=>a+b.pages,0)/r.length):300};
-function logP(bid,p){p=Math.round(p);if(!p)return;const t=today(),e=S.log.find(l=>l.d===t&&l.b===bid&&!l.s);if(e)e.p+=p;else S.log.push({d:t,b:bid,p})}
+let flashCh=false;
+function logP(bid,p,m){p=Math.round(p);m=Math.round(m||0);if(!p&&!m)return;const t=today(),e=S.log.find(l=>l.d===t&&l.b===bid&&!l.s);if(e){e.p+=p;if(m)e.m=(e.m||0)+m}else S.log.push(Object.assign({d:t,b:bid,p},m?{m}:{}));flashCh=true}
+function goalNote(){const a=S.ch.filter(c=>c.kind!=='books').map(c=>({c,s:cs(c)})).filter(x=>['ok','warn','bad'].includes(x.s.st)).sort((x,y)=>y.s.perDay-x.s.perDay)[0];if(!a)return '';const need=Math.ceil(a.s.perDay),td=a.s.todayDone;return td>=need?' · Tagesziel geschafft!':` · noch ${fmtN(need-td)} Seiten fürs Tagesziel`}
 
 /* ---------- Rendern ---------- */
 let sdChg=false;
@@ -561,7 +607,8 @@ function render(){if(!S)return;renderTop();renderNow();renderCase();renderCh();r
 function renderTop(){
  const rd=R('read');
  $('title').textContent=S.name||'Mein Bücherregal';
- $('stats').textContent=`${rd.length} gelesen · ${fmtN(rd.reduce((a,b)=>a+b.pages,0))} Seiten · ${R('want').length} auf der Wunschliste`;
+ $('stats').textContent=`${rd.length} gelesen · ${fmtN(rd.reduce((a,b)=>a+b.pages,0))} Seiten · ${R('want').length} auf der Wunschliste${(()=>{const n=curStreak();return n>=2?` · ${n} Tage in Folge gelesen`:''})()}`;
+ $('nextBtn').hidden=!R('want').length;
  $('sampleBar').hidden=!hasSamples();
  $('nudge').hidden=!(S.books.filter(b=>!b.sample).length>=3&&Date.now()-S.bk>12096e5);
 }
@@ -569,13 +616,13 @@ function renderTop(){
 function cover(b,u=COVURL[b.id]||COV[b.id]||b.img){return `<div class="cover" style="--c:${b.color};--t:${tc(b.color)};--f:${font(b)}" aria-hidden="true"><b>${esc(b.title)}</b><small>${esc(b.author)}</small>${u?imgTag(u):''}</div>`}
 
 function renderNow(){
- const rs=R('reading');
- $('now').innerHTML=rs.length?rs.map(b=>{const p=pct(b);return `<div class="nc"><div data-book="${esc(b.id)}" style="cursor:pointer">${cover(b)}</div><div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div><div><b>${p} %</b> <span class="mute">· Seite ${b.page} von ${b.pages} · noch ${b.pages-b.page}</span></div><div class="row"><button class="btn acc sm" type="button" data-prog="${esc(b.id)}">Fortschritt eintragen</button><button class="btn sm" type="button" data-plus="${esc(b.id)}">+10 Seiten</button></div></div></div>`}).join('')
+ const rs=R('reading'),sp=speed();
+ $('now').innerHTML=rs.length?rs.map(b=>{const p=pct(b);return `<div class="nc"><div data-book="${esc(b.id)}" style="cursor:pointer">${cover(b)}</div><div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}</div><div class="bar" aria-hidden="true"><i style="width:${p}%"></i></div><div><b>${p} %</b> <span class="mute">· Seite ${b.page} von ${b.pages} · noch ${b.pages-b.page}</span></div>${sp&&b.pages>b.page?`<div class="mute">Noch ca. ${dur((b.pages-b.page)/sp)} Lesezeit</div>`:''}<div class="row"><button class="btn acc sm" type="button" data-prog="${esc(b.id)}">Fortschritt eintragen</button><button class="btn sm" type="button" data-plus="${esc(b.id)}">+10 Seiten</button>${S.tm&&S.tm.b===b.id?`<button class="btn sm tmr" type="button" data-tstop="${esc(b.id)}">Stopp · <span class="tclk">0:00</span></button>`:`<button class="btn sm" type="button" data-tstart="${esc(b.id)}">Lese-Timer</button>`}</div></div></div>`}).join('')
   :'<div class="empty">Gerade liest du nichts. Tippe unten auf ein Buch vom Stapel „Will ich lesen“ oder füge mit „+ Buch“ ein neues hinzu.</div>';
  const act=S.ch.filter(c=>c.kind!=='books').map(c=>({c,s:cs(c)})).filter(x=>['ok','warn','bad'].includes(x.s.st)).sort((a,b)=>b.s.perDay-a.s.perDay)[0];
  if(act){
   const need=Math.ceil(act.s.perDay),td=act.s.todayDone,ok=td>=need;
-  $('goal').innerHTML=`<div class="goal"><div>${ok?'Tagesziel geschafft!':'Tagesziel'} für „${esc(act.c.name||'Challenge')}“: <b>${fmtN(td)}</b> von ${fmtN(need)} Seiten heute${ok?'':' · noch '+fmtN(need-td)}</div><div class="bar"><i style="width:${clamp(need?td/need*100:100,0,100)}%"></i></div></div>`;
+  $('goal').innerHTML=`<div class="goal"><div>${ok?'Tagesziel für heute geschafft!':`Noch <b>${fmtN(need-td)} Seiten</b> heute`} · „${esc(act.c.name||'Challenge')}“ · ${fmtN(td)} von ${fmtN(need)} gelesen</div><div class="bar"><i style="width:${clamp(need?td/need*100:100,0,100)}%"></i></div></div>`;
  }else $('goal').innerHTML='';
 }
 
@@ -621,8 +668,7 @@ function cs(c){
   const tot=bs.reduce((a,b)=>a+b.pages,0),dn=bs.reduce((a,b)=>a+(b.status==='read'?b.pages:b.status==='reading'?b.page:0),0);
   const total=diff(c.start,c.end)+1,soon=t<c.start,over=t>c.end,left=over?0:diff(soon?c.start:t,c.end)+1,rem=Math.max(0,tot-dn);
   /* Seiten pro Tag = was heute frueh noch offen war / Tage bis zum Ende (heute mitgezaehlt) */
-  let base=rem;if(!soon&&!over){if(!c.sd||c.sd.d!==t||rem>c.sd.rem){c.sd={d:t,rem};sdChg=true}base=c.sd.rem}
-  const tdd=Math.max(0,base-rem),perDay=left?base/left:0,el=soon?0:Math.min(total,diff(c.start,t)),exp=tot*el/total;
+  const tdd=soon||over?0:Math.max(0,S.log.filter(l=>l.d===t&&set.has(l.b)).reduce((a,l)=>a+l.p,0)),base=rem+tdd,perDay=left?base/left:0,el=soon?0:Math.min(total,diff(c.start,t)),exp=tot*el/total;
   const nr=bs.filter(b=>b.status==='read').length,pf=tot?dn/tot*100:0;
   const st=bs.length&&nr===bs.length?'done':over?'over':soon?'soon':dn>=exp?'ok':dn>=exp*.85?'warn':'bad';
   return{done:dn,todayDone:tdd,total,left,rem:Math.max(0,tot-dn),perDay,st,pct:Math.min(100,Math.floor(pf)),pf,tot,bs,nr};
@@ -639,31 +685,96 @@ function cs(c){
 const PILL={ok:['p-ok','Im Plan'],warn:['p-warn','Knapp dran'],bad:['p-bad','Etwas hinterher'],done:['p-done','Geschafft'],over:['p-bad','Vorbei'],soon:['p-warn','Startet bald']};
 
 function renderCh(){
+ const fl=flashCh;flashCh=false;
  $('chs').innerHTML=S.ch.length?S.ch.map(c=>{
   const s=cs(c),L=c.kind==='list',u=c.kind==='books'?'Bücher':'Seiten',tg=L?s.tot:c.target,[pc,pl]=PILL[s.st];let main='';
   if(s.st==='done')main=`<div class="big">Geschafft!</div><div class="mute">${L?`Du hast alle ${s.bs.length} Bücher gelesen.`:`Du hast dein Ziel von ${fmtN(c.target)} ${u} erreicht.`}</div>`;
   else if(s.st==='over')main=`<div class="mute">Die Challenge ist vorbei. Du hast ${fmtN(s.done)} von ${fmtN(tg)} ${u} geschafft.</div>`;
   else if(c.kind==='pages'||L){
-   const n=Math.ceil(s.perDay);
-   main=`<div><span class="big">${fmtN(n)}</span> <b>Seiten pro Tag</b></div><div class="mute">${s.st==='soon'?'ab dem '+fmtD(c.start):'musst du ab heute lesen'}, um bis ${fmtD(c.end)} ${L?`alle ${s.bs.length} Bücher zu schaffen.</div><div>Noch <b>${fmtN(s.rem)} Seiten</b> offen, das sind <b>${fmt1(100-s.pf)} %</b> von allen ${fmtN(s.tot)} Seiten.`:fmtN(c.target)+' Seiten zu schaffen.'}</div>`
-    +(s.st==='soon'?'':`<div class="today">Heute: <b>${fmtN(s.todayDone)}</b> von ${fmtN(n)} Seiten${s.todayDone>=n?' – Tagesziel geschafft!':''}<div class="bar thin"><i style="width:${clamp(n?s.todayDone/n*100:100,0,100)}%"></i></div></div>`);
+   const n=Math.ceil(s.perDay),rest=Math.max(0,n-s.todayDone),gt=`um bis ${fmtD(c.end)} ${L?`alle ${s.bs.length} Bücher`:fmtN(c.target)+' Seiten'} zu schaffen`,ex=L?`<div>Noch <b>${fmtN(s.rem)} Seiten</b> offen, das sind <b>${fmt1(100-s.pf)} %</b> von allen ${fmtN(s.tot)} Seiten.</div>`:'';
+   if(s.st==='soon')main=`<div><span class="big">${fmtN(n)}</span> <b>Seiten pro Tag</b></div><div class="mute">ab dem ${fmtD(c.start)}, ${gt}.</div>${ex}`;
+   else{
+    const nx=s.left>1?Math.ceil(s.rem/(s.left-1)):0;
+    main=(rest>0?`<div><span class="big">${fmtN(rest)}</span> <b>Seiten noch heute</b></div><div class="mute">Dein Tagesziel sind ${fmtN(n)} Seiten pro Tag, ${gt}.</div>`
+     :`<div><span class="big">${fmtN(nx)}</span> <b>Seiten pro Tag ab morgen</b></div><div class="mute">Tagesziel für heute geschafft! Du hast heute ${fmtN(s.todayDone)} Seiten gelesen.</div>`)+ex
+     +`<div class="today">Heute gelesen: <b>${fmtN(s.todayDone)}</b> von ${fmtN(n)} Seiten${s.todayDone>=n?' – Tagesziel geschafft!':''}<div class="bar thin"><i style="width:${clamp(n?s.todayDone/n*100:100,0,100)}%"></i></div></div>`;
+   }
   }else{
    const rem=s.rem,every=s.left/rem,avg=avgPages();
    main=`<div><span class="big">${fmtN(rem)}</span> <b>${rem===1?'Buch':'Bücher'} noch</b></div><div class="mute">Das ist etwa ${every>=1?'alle '+fmt1(every)+' Tage ein Buch':fmt1(1/every)+' Bücher pro Tag'}. Bei ca. ${fmtN(avg)} Seiten pro Buch sind das rund ${fmtN(Math.ceil(rem*avg/s.left))} Seiten am Tag.</div>`;
   }
   if(L)main+=`<details class="cl"><summary>${s.nr} von ${s.bs.length} Büchern fertig</summary><ul>${s.bs.map(b=>`<li class="${b.status}"><b>${b.status==='read'?'✓':b.status==='reading'?pct(b)+' %':'–'}</b><span>${esc(b.title)}${b.status==='reading'?` <small class="mute">· Seite ${b.page} von ${b.pages}</small>`:''}</span></li>`).join('')}</ul></details>`;
-  return `<div class="ch"><div class="chh"><h3>${esc(c.name||(L?'Bücher-Challenge':fmtN(c.target)+' '+u))}</h3><span class="pill ${pc}">${pl}</span></div><div class="mute">${fmtD(c.start)} bis ${fmtD(c.end)}${s.left&&s.st!=='done'?' · noch '+s.left+(s.left===1?' Tag':' Tage'):''}</div>${main}<div class="bar" aria-hidden="true"><i style="width:${L?s.pf:s.pct}%"></i></div><div class="row" style="justify-content:space-between"><span><b>${fmtN(s.done)}</b> von ${fmtN(tg)} ${u} · ${L?fmt1(s.pf):s.pct} %</span><button class="btn sm" type="button" data-ch="${esc(c.id)}">Bearbeiten</button></div></div>`;
+  return `<div class="ch${fl?' flash':''}"><div class="chh"><h3>${esc(c.name||(L?'Bücher-Challenge':fmtN(c.target)+' '+u))}</h3><span class="pill ${pc}">${pl}</span></div><div class="mute">${fmtD(c.start)} bis ${fmtD(c.end)}${s.left&&s.st!=='done'?' · noch '+s.left+(s.left===1?' Tag':' Tage'):''}</div>${main}<div class="bar" aria-hidden="true"><i style="width:${L?s.pf:s.pct}%"></i></div><div class="row" style="justify-content:space-between"><span><b>${fmtN(s.done)}</b> von ${fmtN(tg)} ${u} · ${L?fmt1(s.pf):s.pct} %</span><button class="btn sm" type="button" data-ch="${esc(c.id)}">Bearbeiten</button></div></div>`;
  }).join(''):'<div class="empty">Noch keine Challenge. Leg eine an, z. B. „500 Seiten bis Silvester“. Dann siehst du, wie viele Seiten du pro Tag lesen musst.</div>';
 }
 
-function renderStats(){
- const t=today(),yr=t.slice(0,4),ry=R('read').filter(b=>b.finished.startsWith(yr)),rated=R('read').filter(b=>b.rating);
- const days=[];for(let i=13;i>=0;i--){const d=addDays(t,-i);days.push([d,Math.max(0,S.log.filter(l=>l.d===d).reduce((a,l)=>a+l.p,0))])}
- const mx=Math.max(1,...days.map(x=>x[1])),sum=days.reduce((a,x)=>a+x[1],0);
- $('figs').innerHTML=[[fmtN(ry.length),'Bücher '+yr],[fmtN(ry.reduce((a,b)=>a+b.pages,0)),'Seiten '+yr],[rated.length?fmt1(rated.reduce((a,b)=>a+b.rating,0)/rated.length)+' ★':'–','Ø Bewertung']].map(([v,l])=>`<div class="fig"><b>${v}</b><span>${l}</span></div>`).join('');
- $('days').innerHTML=days.map(([d,v])=>`<div class="${d===t?'td':''}"><i style="height:${Math.round(v/mx*84)}px"></i><small>${'SMDMDFS'[pd(d).getDay()]}</small></div>`).join('');
- $('daysT').textContent=`Letzte 14 Tage: ${fmtN(sum)} Seiten · im Schnitt ${fmt1(sum/14)} pro Tag`;
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+let statYr='',calY=null,calM=0,calSel='',lastPick='';
+const lvl=v=>v<=0?0:v<15?1:v<35?2:v<70?3:4;
+function dayMap(){const m={};for(const l of S.log)m[l.d]=(m[l.d]||0)+l.p;return m}
+function curStreak(){const dm=dayMap();let d=today(),n=0;if(!(dm[d]>0))d=addDays(d,-1);while(dm[d]>0&&n<3660){n++;d=addDays(d,-1)}return n}
+function speed(){let p=0,m=0;for(const l of S.log)if(l.m>0&&l.p>0){p+=l.p;m+=l.m}return m>=10?p/m*60:0}
+const dur=x=>{const m=Math.max(1,Math.round(x*60));return m<60?m+' Min.':Math.floor(m/60)+' Std.'+(m%60?' '+m%60+' Min.':'')};
+function years(){const s=new Set([today().slice(0,4)]);S.books.forEach(b=>{if(b.finished)s.add(b.finished.slice(0,4))});S.log.forEach(l=>s.add(l.d.slice(0,4)));return [...s].sort().reverse()}
+function yearStats(yr){
+ const dm=dayMap(),logged=new Set(S.log.map(l=>l.b)),read=R('read').filter(b=>b.finished.startsWith(yr)).sort((a,b)=>a.finished.localeCompare(b.finished));
+ const months=Array(12).fill(0);let pages=0,days=0,lp=0;
+ for(const [d,v] of Object.entries(dm))if(d.startsWith(yr)&&v>0){months[+d.slice(5,7)-1]+=v;pages+=v;lp+=v;days++}
+ for(const b of read)if(!logged.has(b.id)){months[+b.finished.slice(5,7)-1]+=b.pages;pages+=b.pages}
+ let best=0,run=0,prev='';for(const d of Object.keys(dm).filter(d=>d.startsWith(yr)&&dm[d]>0).sort()){run=prev&&diff(prev,d)===1?run+1:1;prev=d;if(run>best)best=run}
+ const rated=read.filter(b=>b.rating),fav=rated.slice().sort((a,b)=>b.rating-a.rating||b.finished.localeCompare(a.finished))[0],thick=read.slice().sort((a,b)=>b.pages-a.pages)[0];
+ const au={};read.forEach(b=>{if(b.author)au[b.author]=(au[b.author]||0)+1});const ta=Object.entries(au).sort((a,b)=>b[1]-a[1])[0];
+ const mins=S.log.filter(l=>l.d.startsWith(yr)&&l.m>0).reduce((a,l)=>a+l.m,0),bm=months.indexOf(Math.max(...months));
+ return{yr,read,pages,lp,days,months,best,fav,thick,ta:ta&&ta[1]>1?ta:null,mins,bm,avg:rated.length?rated.reduce((a,b)=>a+b.rating,0)/rated.length:0};
 }
+function renderStats(){
+ const ys=years();if(!ys.includes(statYr))statYr=ys[0];
+ $('yr').innerHTML=ys.map(y=>`<option value="${y}"${y===statYr?' selected':''}>${y}</option>`).join('');$('yr').hidden=ys.length<2;
+ const Y=yearStats(statYr),sp=speed(),cur=curStreak();
+ const tiles=[[fmtN(Y.read.length),Y.read.length===1?'Buch gelesen':'Bücher gelesen'],[fmtN(Y.pages),'Seiten'],[fmtN(Y.days),'Lesetage'],[fmtN(cur),'Tage in Folge',`Rekord ${statYr}: ${Y.best}`],[Y.days?fmtN(Math.round(Y.lp/Y.days)):'–','Seiten pro Lesetag'],sp?[fmtN(Math.round(sp)),'Seiten pro Stunde','mit dem Lese-Timer']:[Y.avg?fmt1(Y.avg)+' ★':'–','Ø Bewertung']];
+ $('figs').innerHTML=tiles.map(([v,l,s])=>`<div class="fig"><b>${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`).join('');
+ const mx=Math.max(1,...Y.months);
+ $('months').innerHTML=Y.months.map((v,i)=>`<div class="${i===Y.bm&&v?'top':''}"><i style="height:${Math.round(v/mx*80)}px"></i><small>${MON[i][0]}</small></div>`).join('');
+ $('monthsT').textContent=Y.pages?`Bester Monat: ${MON[Y.bm]} mit ${fmtN(Y.months[Y.bm])} Seiten`:`${statYr} sind noch keine Seiten eingetragen.`;
+ $('wrapBtn').textContent=`Jahresrückblick ${statYr} ansehen`;
+ renderCal();
+}
+function renderCal(){
+ if(calY===null){const n=new Date();calY=n.getFullYear();calM=n.getMonth()}
+ const first=new Date(calY,calM,1),nd=new Date(calY,calM+1,0).getDate(),off=(first.getDay()+6)%7,dm=dayMap(),t=today(),fin={},mk=`${calY}-${pad(calM+1)}`;
+ R('read').forEach(b=>{if(b.finished)(fin[b.finished]=fin[b.finished]||[]).push(b)});
+ $('calT').textContent=MON[calM]+' '+calY;
+ let x=['Mo','Di','Mi','Do','Fr','Sa','So'].map(w=>`<span class="cw">${w}</span>`).join('')+'<span></span>'.repeat(off),sum=0,dc=0,bd='',bv=0;
+ for(let d=1;d<=nd;d++){const k=`${mk}-${pad(d)}`,v=Math.max(0,dm[k]||0);if(v){sum+=v;dc++;if(v>bv){bv=v;bd=k}}
+  x+=`<button type="button" class="cd l${lvl(v)}${k===t?' now':''}${k===calSel?' sel':''}" data-day="${k}" aria-label="${d}. ${MON[calM]}: ${v} Seiten${fin[k]?', Buch fertig':''}">${d}${fin[k]?'<i></i>':''}</button>`}
+ $('cal').innerHTML=x;
+ if(calSel.startsWith(mk)){
+  const v=Math.max(0,dm[calSel]||0),ids=[...new Set(S.log.filter(l=>l.d===calSel&&l.p>0).map(l=>l.b))],tt=ids.map(i=>S.books.find(b=>b.id===i)).filter(Boolean).map(b=>esc(b.title)),ff=(fin[calSel]||[]).map(b=>esc(b.title));
+  $('calI').innerHTML=`<b>${pd(calSel).toLocaleDateString('de-DE',{weekday:'long'})}, ${fmtD(calSel)}:</b> ${v?fmtN(v)+' Seiten':'nicht gelesen'}${tt.length?' · '+tt.join(', '):''}${ff.length?`<br>Fertig gelesen: ${ff.join(', ')}`:''}`;
+ }else $('calI').textContent=dc?`Im ${MON[calM]}: ${fmtN(sum)} Seiten an ${dc} ${dc===1?'Tag':'Tagen'} · bester Tag: ${fmtD(bd)} mit ${fmtN(bv)} Seiten. Tippe auf einen Tag für mehr.`:`Im ${MON[calM]} ${calY} ist noch nichts eingetragen.`;
+}
+function heat(yr){const dm=dayMap(),y=+yr,off=(new Date(y,0,1).getDay()+6)%7,n=(y%4===0&&(y%100!==0||y%400===0))?366:365;let x='<i class="e"></i>'.repeat(off);for(let i=0;i<n;i++)x+=`<i class="l${lvl(dm[iso(new Date(y,0,1+i))]||0)}"></i>`;return x}
+function openWrap(){
+ const Y=yearStats(statYr),sl=[],mx=Math.max(1,...Y.months),covs=Y.read.slice(-24).map(b=>cover(b)).join('');
+ sl.push(['#ff7a59,#b23a48',`<p class="wk">Dein Lesejahr</p><div class="wbig">${Y.yr}</div>${covs?`<div class="wcov">${covs}</div>`:''}<p>Wisch weiter für deinen Rückblick.</p>`]);
+ sl.push(['#22504f,#0d2223',`<p class="wk">Du hast gelesen</p><div class="wbig">${fmtN(Y.read.length)}</div><h2>${Y.read.length===1?'Buch':'Bücher'}</h2><p>Zusammen <b>${fmtN(Y.pages)} Seiten</b>. Übereinandergestapelt wären das ungefähr ${fmt1(Y.pages*.005)} cm Papier.</p>`]);
+ if(Y.fav)sl.push(['#e0a526,#d9643a',`<p class="wk">Dein Lieblingsbuch</p><div class="wone">${cover(Y.fav)}</div><h2>${esc(Y.fav.title)}</h2><p>${esc(Y.fav.author)}</p><div class="wst">${'★'.repeat(Y.fav.rating)}${'☆'.repeat(5-Y.fav.rating)}</div>`]);
+ if(Y.thick)sl.push(['#2d5d7b,#1f2d3d',`<p class="wk">Dein dickstes Buch</p><div class="wone">${cover(Y.thick)}</div><div class="wbig" style="font-size:clamp(56px,16vw,96px)">${fmtN(Y.thick.pages)}</div><p>Seiten hatte „${esc(Y.thick.title)}“.</p>`]);
+ if(Y.pages)sl.push(['#a44a3f,#3a1418',`<p class="wk">Dein stärkster Monat</p><h2 class="wmid">${MON[Y.bm]}</h2><p>${fmtN(Y.months[Y.bm])} Seiten in einem Monat</p><div class="wbars">${Y.months.map((v,i)=>`<div class="${i===Y.bm?'top':''}"><i style="height:${Math.round(v/mx*100)}%"></i><small>${MON[i][0]}</small></div>`).join('')}</div>`]);
+ if(Y.days)sl.push(['#4f9da6,#22504f',`<p class="wk">An so vielen Tagen hast du gelesen</p><div class="wbig">${fmtN(Y.days)}</div><p>Deine längste Serie: <b>${Y.best} ${Y.best===1?'Tag':'Tage'} am Stück</b></p><div class="heat">${heat(Y.yr)}</div>`]);
+ if(Y.ta)sl.push(['#c9b79c,#7b4a2a',`<p class="wk">Am meisten gelesen von</p><h2 class="wmid">${esc(Y.ta[0])}</h2><p>${Y.ta[1]} Bücher in einem Jahr</p>`]);
+ if(Y.mins>=30)sl.push(['#355070,#1f2d3d',`<p class="wk">Deine Lesezeit</p><div class="wbig">${fmt1(Y.mins/60)}</div><h2>Stunden</h2><p>mit dem Lese-Timer gemessen</p>`]);
+ const chs=S.ch.filter(c=>c.start.startsWith(Y.yr)||c.end.startsWith(Y.yr)).map(c=>cs(c));
+ sl.push(['#ff7a59,#e0a526',`<p class="wk">Das war ${Y.yr}</p><h2 class="wmid">Auf ein neues Lesejahr!</h2>${chs.length?`<p>Challenges geschafft: <b>${chs.filter(s=>s.st==='done').length} von ${chs.length}</b></p>`:''}<p>Wie viele Bücher werden es nächstes Jahr?</p>`]);
+ $('wSc').innerHTML=sl.map(([g,x])=>`<section class="ws" style="background:linear-gradient(160deg,${g})">${x}</section>`).join('');
+ $('wDots').innerHTML=sl.map(()=>'<i></i>').join('');
+ $('wrapov').hidden=false;document.body.style.overflow='hidden';$('wSc').scrollLeft=0;wUpd();
+}
+const wI=()=>{const w=$('wSc');return Math.round(w.scrollLeft/Math.max(1,w.clientWidth))};
+function wUpd(){const i=wI(),n=$('wSc').children.length;[...$('wDots').children].forEach((d,j)=>d.classList.toggle('on',j<=i));$('wP').style.visibility=i?'visible':'hidden';$('wN').textContent=i>=n-1?'Fertig':'Weiter'}
+function closeWrap(){$('wrapov').hidden=true;document.body.style.overflow=''}
+const wGo=i=>{const w=$('wSc');w.scrollTo({left:clamp(i,0,w.children.length-1)*w.clientWidth,behavior:'smooth'})};
+function pickNext(){const w=R('want');if(!w.length)return;let b=w[Math.floor(Math.random()*w.length)];if(w.length>1&&b.id===lastPick)b=w.find(x=>x.id!==lastPick);lastPick=b.id;detailSheet(b.id,true)}
 
 function renderSet(){
  const n=$('shelfName');if(document.activeElement!==n)n.value=S.name;
@@ -760,15 +871,16 @@ function bookSheet(id){
  });
 }
 
-function finish(b,before){logP(b.id,b.pages-b.page);Object.assign(b,{page:b.pages,status:'read',finished:today(),sample:0});save();toast('Geschafft! Das Buch steht jetzt im Regal.',before);rateSheet(b)}
-function detailSheet(id){
+function finish(b,before,mins){logP(b.id,b.pages-b.page,mins);Object.assign(b,{page:b.pages,status:'read',finished:today(),sample:0});save();toast('Geschafft! Das Buch steht jetzt im Regal.',before);rateSheet(b)}
+function detailSheet(id,pick){
  const b=S.books.find(x=>x.id===id);if(!b)return;
- sheet(b.status==='read'?'Gelesen':b.status==='reading'?'Lese ich gerade':'Will ich lesen',`<div class="det"><div class="pull">${cover(b)}</div>
+ sheet(pick?'Wie wär’s damit?':b.status==='read'?'Gelesen':b.status==='reading'?'Lese ich gerade':'Will ich lesen',`<div class="det"><div class="pull">${cover(b)}</div>
   <h3>${esc(b.title)}</h3><div class="mute">${esc(b.author)}${b.author?' · ':''}${b.pages} Seiten</div>
   ${b.status==='reading'?`<div class="bar" style="width:min(320px,100%)"><i style="width:${pct(b)}%"></i></div><div class="mute">${pct(b)} % · Seite ${b.page} von ${b.pages}</div>`:''}
   ${b.status==='read'?`<div class="mute">${b.finished?'Gelesen am '+fmtD(b.finished):'Gelesen'}</div><div class="stars" id="dR">${stars(b.rating)}</div>`:''}
   ${b.note?`<p class="dn">${esc(b.note)}</p>`:''}
-  <div class="row" style="justify-content:center">${b.status==='want'?'<button class="btn acc" id="dA" type="button">Jetzt anfangen</button>':b.status==='reading'?'<button class="btn acc" id="dA" type="button">Fortschritt eintragen</button>':''}<button class="btn soft" id="dS" type="button">${COVURL[b.id+'#s']?'Buchrücken ändern':'Echter Buchrücken'}</button><button class="btn soft" id="dE" type="button">Bearbeiten</button></div></div>`,()=>{
+  <div class="row" style="justify-content:center">${b.status==='want'?'<button class="btn acc" id="dA" type="button">Jetzt anfangen</button>':b.status==='reading'?'<button class="btn acc" id="dA" type="button">Fortschritt eintragen</button>':''}<button class="btn soft" id="dS" type="button">${COVURL[b.id+'#s']?'Buchrücken ändern':'Echter Buchrücken'}</button><button class="btn soft" id="dE" type="button">Bearbeiten</button>${pick?'<button class="btn soft" id="dO" type="button">Anderes Buch</button>':''}</div></div>`,()=>{
+  if($('dO'))$('dO').onclick=pickNext;
   $('dS').onclick=()=>spineSheet(b.id);
   if($('dR'))$('dR').onclick=e=>{const x=e.target.closest('[data-n]');if(!x)return;b.rating=+x.dataset.n;$('dR').innerHTML=stars(b.rating);save()};
   if($('dA'))$('dA').onclick=()=>{if(b.status==='want'){b.status='reading';b.page=0;b.sample=0;save()}progSheet(b.id)};
@@ -823,9 +935,9 @@ function rateSheet(b){
  });
 }
 
-function progSheet(id){
+function progSheet(id,mins){
  const b=S.books.find(x=>x.id===id);if(!b)return;let cur=b.page,mode='page';
- sheet('Fortschritt',`<div class="bhead">${cover(b)}<div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${b.pages} Seiten</div><div class="big" id="pP"></div></div></div>
+ sheet('Fortschritt',`${mins?`<p class="tmn">Du hast <b>${mins} ${mins===1?'Minute':'Minuten'}</b> gelesen. Bei welcher Seite bist du jetzt?</p>`:''}<div class="bhead">${cover(b)}<div class="ni"><h3>${esc(b.title)}</h3><div class="mute">${b.pages} Seiten</div><div class="big" id="pP"></div></div></div>
   <div class="seg" id="pM"><button type="button" data-v="page" aria-pressed="true">Seite</button><button type="button" data-v="pct" aria-pressed="false">Prozent</button></div>
   <label><span id="pLt">Bei welcher Seite bist du?</span><input id="pV" type="number" inputmode="numeric" min="0" max="${b.pages}"></label>
   <input id="pR" type="range" min="0" max="${b.pages}" aria-label="Fortschritt">
@@ -844,8 +956,8 @@ function progSheet(id){
   $('pR').oninput=()=>{const v=+$('pR').value;cur=mode==='page'?v:v/100*b.pages;upd('r')};
   $('pM').onclick=e=>{const x=e.target.closest('[data-v]');if(!x)return;mode=x.dataset.v;press($('pM'),x);$('pLt').textContent=mode==='page'?'Bei welcher Seite bist du?':'Wie viel Prozent hast du?';$('pV').max=mode==='page'?b.pages:100;upd()};
   $('pA').onclick=e=>{const x=e.target.closest('[data-add]');if(!x)return;cur+=+x.dataset.add;upd()};
-  $('pS').onclick=()=>{const before=snap();if(cur>=b.pages){finish(b,before);return}logP(b.id,cur-b.page);b.page=cur;b.sample=0;shut();save();toast('Fortschritt gespeichert',before)};
-  $('pD').onclick=()=>finish(b,snap());
+  $('pS').onclick=()=>{const before=snap();if(cur>=b.pages){finish(b,before,mins);return}logP(b.id,cur-b.page,mins);b.page=cur;b.sample=0;shut();save();toast('Fortschritt gespeichert'+goalNote(),before)};
+  $('pD').onclick=()=>finish(b,snap(),mins);
   upd();
  });
 }
@@ -853,7 +965,7 @@ function progSheet(id){
 function plus(id,n){
  const b=S.books.find(x=>x.id===id);if(!b)return;const before=snap();
  if(b.page+n>=b.pages){finish(b,before);return}
- logP(b.id,n);b.page+=n;b.sample=0;save();toast(`+${n} Seiten eingetragen`,before);
+ logP(b.id,n);b.page+=n;b.sample=0;save();toast(`+${n} Seiten eingetragen`+goalNote(),before);
 }
 
 function chSheet(id){
@@ -929,14 +1041,31 @@ function removeSamples(){const before=snap();S.books=S.books.filter(b=>!b.sample
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener('click',e=>{
- const x=e.target.closest('[data-book],[data-prog],[data-plus],[data-ch]');if(!x)return;
+ const x=e.target.closest('[data-book],[data-prog],[data-plus],[data-ch],[data-day],[data-tstart],[data-tstop]');if(!x)return;
  if(x.dataset.book)detailSheet(x.dataset.book);
  else if(x.dataset.prog)progSheet(x.dataset.prog);
  else if(x.dataset.plus)plus(x.dataset.plus,10);
  else if(x.dataset.ch)chSheet(x.dataset.ch);
+ else if(x.dataset.day){calSel=calSel===x.dataset.day?'':x.dataset.day;renderCal()}
+ else if(x.dataset.tstart){S.tm={b:x.dataset.tstart,t:Date.now()};save();toast('Timer läuft. Viel Spaß beim Lesen!')}
+ else if(x.dataset.tstop){const mins=S.tm?Math.max(1,Math.round((Date.now()-S.tm.t)/60000)):0;S.tm=null;save();progSheet(x.dataset.tstop,mins)}
 });
 $('addBtn').onclick=()=>bookSheet(null);
 $('addCh').onclick=()=>chSheet(null);
+$('refBtn').onclick=()=>{const r=$('refBtn');r.classList.remove('spin');void r.offsetWidth;r.classList.add('spin');if(storeOK){try{const x=localStorage.getItem(KEY),d=x&&norm(JSON.parse(x));if(d)S=d}catch(e){}}lastDay=today();render();toast('Aktualisiert')};
+$('nextBtn').onclick=pickNext;
+$('yr').onchange=e=>{statYr=e.target.value;renderStats()};
+$('calP').onclick=()=>{calM--;if(calM<0){calM=11;calY--}calSel='';renderCal()};
+$('calN').onclick=()=>{calM++;if(calM>11){calM=0;calY++}calSel='';renderCal()};
+$('wrapBtn').onclick=openWrap;
+$('wSc').addEventListener('scroll',wUpd,{passive:true});
+$('wP').onclick=()=>wGo(wI()-1);$('wN').onclick=()=>{const i=wI();if(i>=$('wSc').children.length-1)closeWrap();else wGo(i+1)};$('wX').onclick=closeWrap;
+addEventListener('keydown',e=>{if($('wrapov').hidden)return;if(e.key==='ArrowRight')wGo(wI()+1);else if(e.key==='ArrowLeft')wGo(wI()-1);else if(e.key==='Escape')closeWrap()});
+/* immer aktuell: neuer Tag, App wieder geoeffnet, Timer-Uhr */
+let lastDay=today();
+setInterval(()=>{if(!S)return;if(S.tm){const s=Math.max(0,Math.floor((Date.now()-S.tm.t)/1000)),tx=s>=3600?`${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`:`${Math.floor(s/60)}:${pad(s%60)}`;document.querySelectorAll('.tclk').forEach(el=>{el.textContent=tx})}if(today()!==lastDay){lastDay=today();render()}},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S){lastDay=today();render()}});
+addEventListener('pageshow',e=>{if(e.persisted&&S)render()});
 $('sort').onchange=e=>{S.sort=e.target.value;save()};
 $('exp').onclick=doExport;$('nBk').onclick=doExport;$('saveBtn').onclick=saveFile;$('expF').onclick=saveFile;
 $('impT').onclick=()=>impSheet('');$('safeB').onclick=safeSheet;
