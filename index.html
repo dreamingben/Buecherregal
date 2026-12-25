@@ -549,10 +549,12 @@ function dedupe(){
 /* Sicherheitskopie, bevor das Regal selbst etwas an den Daten aendert (die letzten 5) */
 const SAFE=KEY+'.safe';
 function safes(){try{const a=JSON.parse(localStorage.getItem(SAFE)||'[]');return Array.isArray(a)?a.filter(x=>x&&x.data&&Array.isArray(x.data.books)):[]}catch(e){return[]}}
-function safeCopy(why){try{const a=safes();a.unshift({t:Date.now(),why,data:JSON.parse(snap())});localStorage.setItem(SAFE,JSON.stringify(a.slice(0,5)))}catch(e){}}
+function safeCopy(why,auto){try{const a=safes();a.unshift({t:Date.now(),why,auto:auto?1:0,data:JSON.parse(snap())});localStorage.setItem(SAFE,JSON.stringify(a.slice(0,8)))}catch(e){}}
+/* jeden Tag beim ersten Oeffnen automatisch eine Kopie */
+function dailyCopy(){const d=new Date().toDateString();if(S.books.some(b=>!b.sample)&&!safes().some(x=>x.auto&&new Date(x.t).toDateString()===d))safeCopy('Tagessicherung',1)}
 function safeSheet(){
  const a=safes();
- sheet('Sicherheitskopien',`<p class="mute">Bevor das Regal selbst etwas an deinen Daten ändert, speichert es hier eine Kopie. Damit holst du den Stand von davor zurück (ohne Cover-Fotos).</p><div class="sh2">${a.map((x,i)=>{const d=new Date(x.t);return `<div class="row" style="justify-content:space-between;align-items:center"><span><b>${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</b><br><span class="mute">vor: ${esc(x.why||'Änderung')} · ${x.data.books.length} Bücher</span></span><button class="btn sm" type="button" data-sf="${i}">Wiederherstellen</button></div>`}).join('')||'<p>Noch keine Sicherheitskopie.</p>'}</div>`,()=>{
+ sheet('Sicherheitskopien',`<p class="mute">Das Regal speichert hier jeden Tag beim ersten Öffnen eine Kopie, und zusätzlich jedes Mal, bevor es selbst etwas an deinen Daten ändert. Damit holst du den Stand von davor zurück (ohne Cover-Fotos).</p><div class="sh2">${a.map((x,i)=>{const d=new Date(x.t);return `<div class="row" style="justify-content:space-between;align-items:center"><span><b>${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</b><br><span class="mute">${x.auto?'Tagessicherung':'vor: '+esc(x.why||'Änderung')} · ${x.data.books.length} Bücher</span></span><button class="btn sm" type="button" data-sf="${i}">Wiederherstellen</button></div>`}).join('')||'<p>Noch keine Sicherheitskopie.</p>'}</div>`,()=>{
   $('dlgB').querySelectorAll('[data-sf]').forEach(bt=>bt.onclick=()=>{const x=a[+bt.dataset.sf],d=x&&norm(x.data);if(!d)return;d.mg=Math.max(d.mg,S.mg);const before=snap();S=d;shut();save();toast('Stand von davor wiederhergestellt',before)});
  });
 }
@@ -1118,7 +1120,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});
 const ro=new ResizeObserver(()=>{if(S&&$('shelves').clientWidth!==lastW)renderCase()});
 ro.observe($('shelves'));
 
-load(null);if(!fromStore)S.mg=3;if(migrate())persist();applyTheme();
+load(null);if(!fromStore)S.mg=3;else dailyCopy();if(migrate())persist();applyTheme();
 {let done=false;const go=()=>{if(done)return;done=true;render()};
  loadCovers().then(()=>{if(done){renderNow();renderCase()}else go();covReady=true;const dd=dedupe(),p3=patch3();if(dd!==false||p3!==false){persist();render();if(dd)toast(`${dd} doppelte ${dd===1?'Buch':'Bücher'} zusammengeführt`);else if(p3)toast('Lese-Daten und Seitenzahlen eingetragen')}fillSc();fillBS();queueCovers(S.books.filter(b=>!COV[b.id]&&(b.img||!b.ck)))});
  setTimeout(go,700);}
