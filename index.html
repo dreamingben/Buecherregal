@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bücherregal">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#22504f">
+<meta name="theme-color" content="#bb2570">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito+Sans:wght@400;600;700;800&family=Oswald:wght@500&family=Playfair+Display:wght@700&family=Josefin+Sans:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--wall:light-dark(#22504f,#122b2b);--wall2:light-dark(#295c5b,#173434);--on:#f6f0e7;--card:light-dark(#fffaf3,#1c2929);--ink:light-dark(#231c17,#f1eae0);--mute:light-dark(#6d625a,#a7b4b0);--line:light-dark(#efe4d6,#2c3c3b);--acc:#ff7a59;--accT:light-dark(#d4462a,#ff8d6f);--ok:#7fd6b0;--warn:#f4b942}
+:root{color-scheme:light dark;--wall:light-dark(#b8246c,#341325);--wall2:light-dark(#c22b74,#3d1629);--wallD:#53102f;--on:#f6f0e7;--card:light-dark(#fffaf3,#1c2929);--ink:light-dark(#231c17,#f1eae0);--mute:light-dark(#6d625a,#a7b4b0);--line:light-dark(#efe4d6,#2c3c3b);--acc:#fb83bd;--accT:light-dark(#ad1a63,#fb83bd);--ok:#7fd6b0;--warn:#f4b942}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:repeating-linear-gradient(90deg,var(--wall2) 0 2px,transparent 2px 36px) var(--wall);color:var(--on);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
@@ -120,6 +120,14 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
 .cl li b{flex:none;min-width:46px}.cl li.read{opacity:.72}.cl li.reading{font-weight:700}
 .pick{display:flex;flex-direction:column;gap:6px;max-height:330px;overflow:auto;padding:2px}
 .sh .pk{display:flex;flex-direction:row;gap:10px;align-items:center;background:var(--line);border-radius:12px;padding:8px 10px;min-height:48px;font-weight:700;cursor:pointer;line-height:1.25}
+.set .fc{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.set input[type=range]{border:0;padding:0;background:none;accent-color:var(--acc);min-height:44px}
+.thsw{display:flex;flex-wrap:wrap;gap:12px}
+.swb{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:inherit;font:700 13px/1.2 "Nunito Sans",system-ui,sans-serif;cursor:pointer;min-width:48px;padding:2px 0}
+.swb{gap:9px;padding:4px 2px}.swb i{flex:none;display:block;width:40px;height:40px;border-radius:50%;background:var(--s);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+.swb[aria-pressed=true] i{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.swb.cu i{background:var(--s,conic-gradient(#e74c3c,#f39c12,#f1c40f,#2ecc71,#3498db,#9b59b6,#e74c3c))}
+.swb.cu input{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;border:0;cursor:pointer}
 .sh .pk input{width:22px;height:22px;min-height:0;padding:0;flex:none;accent-color:var(--acc)}
 .pk small{display:block;font-weight:600;opacity:.7;font-size:13px}
 @media(max-width:600px){.case{--sh:178px;padding:0 10px}.ba{display:none}.bt{max-height:100%!important}.crown,.base{margin:0 -14px}.shelf::after,.wrow::after{left:-18px;right:-18px}}
@@ -174,7 +182,7 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cw{text-align:center;font-size:13px;opacity:.7}
 .cd{position:relative;aspect-ratio:1;min-height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.07);color:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:0}
-.cd.l1{background:rgba(255,122,89,.3)}.cd.l2{background:rgba(255,122,89,.55)}.cd.l3{background:rgba(255,122,89,.8)}.cd.l4{background:#ff7a59;color:#2a140b}
+.cd.l1{background:color-mix(in srgb,var(--acc) 30%,transparent)}.cd.l2{background:color-mix(in srgb,var(--acc) 55%,transparent)}.cd.l3{background:color-mix(in srgb,var(--acc) 80%,transparent)}.cd.l4{background:var(--acc);color:#2a140b}
 .cd.now{box-shadow:inset 0 0 0 2px var(--on)}.cd.sel{box-shadow:inset 0 0 0 3px var(--warn)}
 .cd i{position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--warn)}
 .leg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;opacity:.85;margin-top:12px}.leg i{display:inline-block;width:14px;height:14px;border-radius:4px}
@@ -188,7 +196,7 @@ a.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;te
   </div>
   <div class="stat"><div class="calhead"><button class="cnav" id="calP" type="button" aria-label="Vorheriger Monat">‹</button><h3 id="calT"></h3><button class="cnav" id="calN" type="button" aria-label="Nächster Monat">›</button></div>
     <div class="cal" id="cal"></div>
-    <div class="leg"><span>wenig</span><i style="background:rgba(255,122,89,.3)"></i><i style="background:rgba(255,122,89,.55)"></i><i style="background:rgba(255,122,89,.8)"></i><i style="background:#ff7a59"></i><span>viel</span><i style="background:var(--warn);width:8px;height:8px;border-radius:50%;margin-left:12px"></i><span>Buch fertig</span></div>
+    <div class="leg"><span>wenig</span><i style="background:color-mix(in srgb,var(--acc) 30%,transparent)"></i><i style="background:color-mix(in srgb,var(--acc) 55%,transparent)"></i><i style="background:color-mix(in srgb,var(--acc) 80%,transparent)"></i><i style="background:var(--acc)"></i><span>viel</span><i style="background:var(--warn);width:8px;height:8px;border-radius:50%;margin-left:12px"></i><span>Buch fertig</span></div>
     <p class="calinfo" id="calI"></p>
   </div>
 </section>
@@ -209,6 +217,8 @@ details ol{margin:4px 0 0;padding-left:22px}
   <h2>Einstellungen &amp; Backup</h2>
   <div class="set">
     <label class="f">Name vom Regal<input id="shelfName" maxlength="60" placeholder="z. B. Mein Lese-Eck" autocomplete="off"></label>
+    <div class="fc"><span>Farbe</span><div class="thsw" id="thSw" role="group" aria-label="Farbe der Seite"></div></div>
+    <label class="f">Größe der Bücher: <span id="bzV">100 %</span><input id="bz" type="range" min="70" max="160" step="5" value="100"></label>
     <div>
       <p style="margin:0 0 10px">Deine Bücher werden nur auf diesem Handy gespeichert. Mach ab und zu ein Backup und heb den Text z. B. in einer Notiz auf. So kannst du alles wiederherstellen oder auf ein neues Handy umziehen.</p>
       <div class="row"><button class="btn acc" id="expF" type="button">Als Datei sichern</button><button class="btn" id="exp" type="button">Backup kopieren</button><button class="btn" id="impT" type="button">Backup einfügen</button><button class="btn" id="safeB" type="button" hidden>Sicherheitskopien</button><label class="btn" for="impF">Backup-Datei laden</label><input class="vh" type="file" id="impF" accept=".json,.txt,application/json,text/plain"></div>
@@ -447,7 +457,7 @@ function readCover(file){return new Promise((res,rej)=>{
  im.src=u;
 })}
 const R=st=>S.books.filter(b=>b.status===st);
-const blank=()=>({v:1,name:'',books:[],log:[],ch:[],sort:'date',view:'cover',bk:0,mg:0,tm:null});
+const blank=()=>({v:1,name:'',books:[],log:[],ch:[],sort:'date',view:'cover',bk:0,mg:0,tm:null,th:'',bz:1});
 
 function norm(d){
  if(!d||!Array.isArray(d.books))return null;
@@ -462,6 +472,8 @@ function norm(d){
  o.view=d.view==='spine'?'spine':'cover';
  o.bk=+d.bk||0;
  o.mg=+d.mg||0;
+ o.th=/^#[0-9a-f]{6}$/i.test(d.th||'')?d.th.toLowerCase():'';
+ o.bz=+d.bz>=.6&&+d.bz<=1.8?Math.round(+d.bz*100)/100:1;
  o.tm=d.tm&&d.tm.b&&+d.tm.t>0?{b:String(d.tm.b),t:+d.tm.t}:null;
  return o;
 }
@@ -553,6 +565,21 @@ function patch3(){
  for(const [i,[d,p]] of Object.entries(MYD))for(const b of S.books.filter(b=>myIdx(b)===+i)){Object.assign(b,{status:'read',finished:d,pages:p,page:p,sample:0});n++}
  S.mg=3;return n;
 }
+/* Farbe der Seite: Standard Pink, jede Farbe moeglich */
+const THEMES=[['#d63384','Pink'],['#8e44ad','Lila'],['#2f6db5','Blau'],['#22504f','Grün','#ff7a59'],['#c0392b','Rot'],['#d9732b','Orange'],['#3a3f47','Dunkel']];
+const hx2hsl=x=>{const r=parseInt(x.slice(1,3),16)/255,g=parseInt(x.slice(3,5),16)/255,b=parseInt(x.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return[h,s*100,l*100]};
+const hsl2hx=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')};
+const lum=x=>{const c=[1,3,5].map(i=>{const v=parseInt(x.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+let thNow='';
+function applyTheme(){
+ const base=S&&S.th||THEMES[0][0],pre=THEMES.find(t=>t[0]===base),key=base+'|'+(pre&&pre[2]||'');if(key===thNow)return;thNow=key;
+ const [h,s,l0]=hx2hsl(base);let L=Math.min(l0,46),wall=hsl2hx(h,s,L);
+ while(L>12&&(lum('#f6f0e7')+.05)/(lum(wall)+.05)<4.6){L-=1;wall=hsl2hx(h,s,L)}
+ const s2=Math.max(s,35),acc=pre&&pre[2]||hsl2hx(h,Math.min(95,s2+25),74),[ah,as]=hx2hsl(acc);
+ const v={'--wall':`light-dark(${wall},${hsl2hx(h,s*.6,13)})`,'--wall2':`light-dark(${hsl2hx(h,s,L+3)},${hsl2hx(h,s*.6,16)})`,'--wallD':hsl2hx(h,s,Math.max(8,L*.45)),'--acc':acc,'--accT':`light-dark(${hsl2hx(ah,Math.min(80,as),38)},${acc})`};
+ for(const k in v)document.documentElement.style.setProperty(k,v[k]);
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=wall;
+}
 function migrate(){
  if(S.mg>=1)return false;
  safeCopy('Bücher einräumen');
@@ -602,7 +629,7 @@ function goalNote(){const a=S.ch.filter(c=>c.kind!=='books').map(c=>({c,s:cs(c)}
 
 /* ---------- Rendern ---------- */
 let sdChg=false;
-function render(){if(!S)return;renderTop();renderNow();renderCase();renderCh();renderStats();renderSet();if(sdChg){sdChg=false;persist()}}
+function render(){if(!S)return;applyTheme();renderTop();renderNow();renderCase();renderCh();renderStats();renderSet();if(sdChg){sdChg=false;persist()}}
 
 function renderTop(){
  const rd=R('read');
@@ -650,13 +677,14 @@ function renderCase(){
  const W=sb.clientWidth-12,k=W<440?.84:1;
  const read=R('read').sort(SORT[S.sort]||SORT.date);
  $('readPlate').textContent='Gelesen · '+read.length+(read.length===1?' Buch':' Bücher');
+ const bz=S.bz||1;sb.closest('.case').style.setProperty('--sh',Math.round((matchMedia('(max-width:600px)').matches?178:196)*bz)+'px');
  const sh=parseFloat(getComputedStyle(sb).getPropertyValue('--sh'))||196;
- const rows=pack([...read.map(b=>({w:spW(b,k,sh),b})),{w:54,d:'plant'}],W,2);
+ const rows=pack([...read.map(b=>({w:spW(b,k*bz,sh),b})),{w:54,d:'plant'}],W,2);
  if(rows.length<2)rows.push([{w:50,d:'frame'}]);
  sb.innerHTML=rows.map((r,i)=>`<div class="shelf">${!read.length&&!i?'<p class="hint">Hier stehen bald deine gelesenen Bücher.</p>':''}${r.map(it=>it.d?DECOR[it.d]:spine(it.b,it.w)).join('')}</div>`).join('');
  const wb=$('wish'),WW=wb.clientWidth-12,kk=WW<440?.72:1,want=R('want'),piles=[];
  for(let i=0;i<want.length;i+=4)piles.push(want.slice(i,i+4));
- const its=piles.map(p=>{const ws=p.map(b=>Math.round((118+hash(b.id)%64)*kk));return{w:Math.max(...ws)+16,p,ws}});
+ const its=piles.map(p=>{const ws=p.map(b=>Math.round((118+hash(b.id)%64)*kk*(S.bz||1)));return{w:Math.max(...ws)+16,p,ws}});
  its.push({w:44,d:'mug'});
  wb.innerHTML=pack(its,WW,18).map((r,i)=>`<div class="wrow">${!want.length&&!i?'<p class="hint">Bücher, die du lesen willst, stapeln sich hier.</p>':''}${r.map(it=>it.d?DECOR[it.d]:`<div class="pile">${it.p.map((b,j)=>flat(b,it.ws[j])).join('')}</div>`).join('')}</div>`).join('');
 }
@@ -756,16 +784,16 @@ function renderCal(){
 function heat(yr){const dm=dayMap(),y=+yr,off=(new Date(y,0,1).getDay()+6)%7,n=(y%4===0&&(y%100!==0||y%400===0))?366:365;let x='<i class="e"></i>'.repeat(off);for(let i=0;i<n;i++)x+=`<i class="l${lvl(dm[iso(new Date(y,0,1+i))]||0)}"></i>`;return x}
 function openWrap(){
  const Y=yearStats(statYr),sl=[],mx=Math.max(1,...Y.months),covs=Y.read.slice(-24).map(b=>cover(b)).join('');
- sl.push(['#ff7a59,#b23a48',`<p class="wk">Dein Lesejahr</p><div class="wbig">${Y.yr}</div>${covs?`<div class="wcov">${covs}</div>`:''}<p>Wisch weiter für deinen Rückblick.</p>`]);
- sl.push(['#22504f,#0d2223',`<p class="wk">Du hast gelesen</p><div class="wbig">${fmtN(Y.read.length)}</div><h2>${Y.read.length===1?'Buch':'Bücher'}</h2><p>Zusammen <b>${fmtN(Y.pages)} Seiten</b>. Übereinandergestapelt wären das ungefähr ${fmt1(Y.pages*.005)} cm Papier.</p>`]);
+ sl.push(['var(--acc),var(--wall)',`<p class="wk">Dein Lesejahr</p><div class="wbig">${Y.yr}</div>${covs?`<div class="wcov">${covs}</div>`:''}<p>Wisch weiter für deinen Rückblick.</p>`]);
+ sl.push(['var(--wall),var(--wallD)',`<p class="wk">Du hast gelesen</p><div class="wbig">${fmtN(Y.read.length)}</div><h2>${Y.read.length===1?'Buch':'Bücher'}</h2><p>Zusammen <b>${fmtN(Y.pages)} Seiten</b>. Übereinandergestapelt wären das ungefähr ${fmt1(Y.pages*.005)} cm Papier.</p>`]);
  if(Y.fav)sl.push(['#e0a526,#d9643a',`<p class="wk">Dein Lieblingsbuch</p><div class="wone">${cover(Y.fav)}</div><h2>${esc(Y.fav.title)}</h2><p>${esc(Y.fav.author)}</p><div class="wst">${'★'.repeat(Y.fav.rating)}${'☆'.repeat(5-Y.fav.rating)}</div>`]);
  if(Y.thick)sl.push(['#2d5d7b,#1f2d3d',`<p class="wk">Dein dickstes Buch</p><div class="wone">${cover(Y.thick)}</div><div class="wbig" style="font-size:clamp(56px,16vw,96px)">${fmtN(Y.thick.pages)}</div><p>Seiten hatte „${esc(Y.thick.title)}“.</p>`]);
  if(Y.pages)sl.push(['#a44a3f,#3a1418',`<p class="wk">Dein stärkster Monat</p><h2 class="wmid">${MON[Y.bm]}</h2><p>${fmtN(Y.months[Y.bm])} Seiten in einem Monat</p><div class="wbars">${Y.months.map((v,i)=>`<div class="${i===Y.bm?'top':''}"><i style="height:${Math.round(v/mx*100)}%"></i><small>${MON[i][0]}</small></div>`).join('')}</div>`]);
- if(Y.days)sl.push(['#4f9da6,#22504f',`<p class="wk">An so vielen Tagen hast du gelesen</p><div class="wbig">${fmtN(Y.days)}</div><p>Deine längste Serie: <b>${Y.best} ${Y.best===1?'Tag':'Tage'} am Stück</b></p><div class="heat">${heat(Y.yr)}</div>`]);
+ if(Y.days)sl.push(['#4f9da6,var(--wall)',`<p class="wk">An so vielen Tagen hast du gelesen</p><div class="wbig">${fmtN(Y.days)}</div><p>Deine längste Serie: <b>${Y.best} ${Y.best===1?'Tag':'Tage'} am Stück</b></p><div class="heat">${heat(Y.yr)}</div>`]);
  if(Y.ta)sl.push(['#c9b79c,#7b4a2a',`<p class="wk">Am meisten gelesen von</p><h2 class="wmid">${esc(Y.ta[0])}</h2><p>${Y.ta[1]} Bücher in einem Jahr</p>`]);
  if(Y.mins>=30)sl.push(['#355070,#1f2d3d',`<p class="wk">Deine Lesezeit</p><div class="wbig">${fmt1(Y.mins/60)}</div><h2>Stunden</h2><p>mit dem Lese-Timer gemessen</p>`]);
  const chs=S.ch.filter(c=>c.start.startsWith(Y.yr)||c.end.startsWith(Y.yr)).map(c=>cs(c));
- sl.push(['#ff7a59,#e0a526',`<p class="wk">Das war ${Y.yr}</p><h2 class="wmid">Auf ein neues Lesejahr!</h2>${chs.length?`<p>Challenges geschafft: <b>${chs.filter(s=>s.st==='done').length} von ${chs.length}</b></p>`:''}<p>Wie viele Bücher werden es nächstes Jahr?</p>`]);
+ sl.push(['var(--acc),#e0a526',`<p class="wk">Das war ${Y.yr}</p><h2 class="wmid">Auf ein neues Lesejahr!</h2>${chs.length?`<p>Challenges geschafft: <b>${chs.filter(s=>s.st==='done').length} von ${chs.length}</b></p>`:''}<p>Wie viele Bücher werden es nächstes Jahr?</p>`]);
  $('wSc').innerHTML=sl.map(([g,x])=>`<section class="ws" style="background:linear-gradient(160deg,${g})">${x}</section>`).join('');
  $('wDots').innerHTML=sl.map(()=>'<i></i>').join('');
  $('wrapov').hidden=false;document.body.style.overflow='hidden';$('wSc').scrollLeft=0;wUpd();
@@ -776,7 +804,14 @@ function closeWrap(){$('wrapov').hidden=true;document.body.style.overflow=''}
 const wGo=i=>{const w=$('wSc');w.scrollTo({left:clamp(i,0,w.children.length-1)*w.clientWidth,behavior:'smooth'})};
 function pickNext(){const w=R('want');if(!w.length)return;let b=w[Math.floor(Math.random()*w.length)];if(w.length>1&&b.id===lastPick)b=w.find(x=>x.id!==lastPick);lastPick=b.id;detailSheet(b.id,true)}
 
+function renderTheme(){
+ const cur=S.th||THEMES[0][0],known=THEMES.some(t=>t[0]===cur);
+ $('thSw').innerHTML=THEMES.map(([c,n])=>`<button type="button" class="swb" data-th="${c}" aria-pressed="${cur===c}"><i style="--s:${c}"></i><span>${n}</span></button>`).join('')+`<label class="swb cu" aria-pressed="${!known}"><i style="${known?'':'--s:'+cur}"></i><span>Eigene</span><input type="color" id="thC" value="${cur}" aria-label="Eigene Farbe wählen"></label>`;
+ $('thC').oninput=e=>{S.th=e.target.value.toLowerCase();applyTheme()};$('thC').onchange=e=>{S.th=e.target.value.toLowerCase();save()};
+ const z=Math.round((S.bz||1)*100);if(document.activeElement!==$('bz'))$('bz').value=z;$('bzV').textContent=z+' %';
+}
 function renderSet(){
+ renderTheme();
  const n=$('shelfName');if(document.activeElement!==n)n.value=S.name;
  $('bkInfo').textContent=(storeOK?'':'Achtung: Speichern klappt in diesem Browser gerade nicht. Mach bitte ein Backup. ')+(S.bk?'Letztes Backup: '+fmtD(iso(new Date(S.bk))):'Noch kein Backup gemacht.')+(covOK?'':' Cover-Fotos können in diesem Browser leider nicht dauerhaft gespeichert werden.');
  $('rmSamples').hidden=!hasSamples();
@@ -1069,6 +1104,8 @@ addEventListener('pageshow',e=>{if(e.persisted&&S)render()});
 $('sort').onchange=e=>{S.sort=e.target.value;save()};
 $('exp').onclick=doExport;$('nBk').onclick=doExport;$('saveBtn').onclick=saveFile;$('expF').onclick=saveFile;
 $('impT').onclick=()=>impSheet('');$('safeB').onclick=safeSheet;
+$('thSw').onclick=e=>{const x=e.target.closest('[data-th]');if(!x)return;S.th=x.dataset.th===THEMES[0][0]?'':x.dataset.th;save()};
+$('bz').oninput=e=>{S.bz=+e.target.value/100;$('bzV').textContent=e.target.value+' %';renderCase()};$('bz').onchange=()=>save();
 $('impF').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(fl)fl.text().then(t=>impSheet(t));e.target.value=''};
 $('rmSamples').onclick=removeSamples;
 $('fillAll').onclick=()=>{const l=S.books.filter(b=>!COV[b.id]);if(!l.length){toast('Alle Bücher haben schon ein Cover');return}toast('Suche Cover …');queueCovers(l,true)};$('rmS2').onclick=removeSamples;
@@ -1081,7 +1118,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)shut()});
 const ro=new ResizeObserver(()=>{if(S&&$('shelves').clientWidth!==lastW)renderCase()});
 ro.observe($('shelves'));
 
-load(null);if(migrate())persist();
+load(null);if(!fromStore)S.mg=3;if(migrate())persist();applyTheme();
 {let done=false;const go=()=>{if(done)return;done=true;render()};
  loadCovers().then(()=>{if(done){renderNow();renderCase()}else go();covReady=true;const dd=dedupe(),p3=patch3();if(dd!==false||p3!==false){persist();render();if(dd)toast(`${dd} doppelte ${dd===1?'Buch':'Bücher'} zusammengeführt`);else if(p3)toast('Lese-Daten und Seitenzahlen eingetragen')}fillSc();fillBS();queueCovers(S.books.filter(b=>!COV[b.id]&&(b.img||!b.ck)))});
  setTimeout(go,700);}
